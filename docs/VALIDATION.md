@@ -1,5 +1,13 @@
 # Rust validation
 
+## Policy 1.2.7 — local source integration, 12-07-2026
+
+Base: `36d7903e03a10add403b4073ccf9448f9ce46cc7`. The candidate adds EXEC-014 and S34, regenerates the guide and integrity files, and refreshes the reading manifest. Validation used the repository-pinned Rust/Cargo **1.99.1** in the installed Ubuntu WSL2 environment on its native Linux filesystem.
+
+`cargo run --locked -- build`, `cargo run --locked -- refresh-manifest`, `cargo fmt --all -- --check`, strict workspace Clippy, `cargo test --workspace --locked`, `cargo run --locked -- check`, and `git diff --check` passed. The workspace test run reported **191 passed, 0 failed, 6 ignored**; the ignored tests are annotated as pinned historical Python parity tests for dedicated CI. The structural check reported **164 standing rules and 46 verification rules**.
+
+An initial generator attempt on the Windows-mounted worktree stopped at its output-identity guard. Its retained recovery copy had the same SHA-256 and length as the unchanged tracked adapter; it was removed after that comparison. No generated tracked file changed in that attempt. The build and validation then passed in the native WSL checkout. Native Windows compilation and exact-head required Ubuntu/Windows PR checks remain pending. S34's fresh, resumed, cross-agent, duplicate/correction, privacy-projection, no-native-title, and silent-automation behavior cases have not yet been exercised in live runtimes; Issue #34 remains open. These local checks do not prove model/runtime adoption.
+
 ## Audit receipt working-tree guard
 
 Audit receipt creation and validation require Git 2.36.0 or newer. Older versions can interpret core.fsmonitor=false as a hook path rather than the boolean setting.

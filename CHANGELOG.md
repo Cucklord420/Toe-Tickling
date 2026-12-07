@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.7 — 12-07-2026
+
+- Add owner-directed EXEC-014 and scenario S34 for descriptive task labels, stable identity across handoffs and retries, checkpoint continuity, privacy-safe public projection, and silent automation. Existing runtime behavior has not yet been demonstrated; preserve actual adoption acceptance as open work.
+- Regenerate the guidebook and integrity artifacts from canonical sources. Local WSL checks and exact-head hosted CI evidence are recorded separately; generated hashes do not prove runtime adoption.
+
 ## 1.2.6 — 11-24-2026
 
 - Add owner-directed EXEC-013 and AUD-021 and scenarios S32–S33: explicitly authorized additions, proportionate FMEA before consequential actions and at final delivery, and silent-run handling. Preserve all existing standing and scoped verification obligations, security, privacy, authorization, required CI, and branch protection.
