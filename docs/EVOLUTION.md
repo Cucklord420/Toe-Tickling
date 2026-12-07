@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.7 — 12-07-2026
+
+Issue #34 records the owner's standing requirement for clear task labels, stable identity across fresh/resumed/cross-agent work, meaningful subtask checkpoints, deliberate corrections without duplicate tasks, privacy-safe public projections, and silent automation. EXEC-014 and S34 preserve those requirements without treating labels as authorization or proof of completion. The source and generated guide can be mechanically validated; actual runtime adoption across the acceptance paths remains unverified and must stay open until observed.
+
 ## 1.2.6 — 11-24-2026
 
 Owner-directed EXEC-013 and AUD-021 require execution of explicitly authorized additions and proportionate FMEA before consequential action and at final delivery. Scenarios S32–S33 preserve security, review, evidence, silent-run and permission boundaries. No existing standing or scoped verification rule is removed. Local Rust execution is not available for this candidate; the existing required CI remains the integration gate. Runtime adoption is not established by document integrity.

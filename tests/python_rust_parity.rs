@@ -85,7 +85,7 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "094ffdf12575dbebe31e6c47c19e0850a180bd5f1bc7c414a891b04e6466f8b8",
+        "e6ddc3328b3c2ca07fbf4e53fe731c21a8c0036ee7b760e0ee0e1ad1893a4efe",
     ),
     (
         "RULEBOOK.md",
@@ -93,7 +93,7 @@ const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
     (
         "guidebook-lock.json",
-        "74a7a4ee944557e2df3095793ca1cfe132bb2ac908b92ba2f104be883b35a976",
+        "4d847f960ac0666476b9f7ccd149e6f9695cccbd80c5d31c258f89bf19c006a5",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
@@ -271,16 +271,16 @@ fn historical_python_and_current_rust_cli_match_independent_goldens() {
     );
 
     let rust_lock = read_json(&rust_root.join("guidebook-lock.json"));
-    assert_eq!(rust_lock["policy_version"], "1.2.6");
+    assert_eq!(rust_lock["policy_version"], "1.2.7");
     assert_eq!(
         rust_lock["source_sha256"],
-        "ce10f1fbed5e0b993b128582d6462f5497f483c4277566f11589c5a61db7187f"
+        "14d90cba5079b2edf8dd2ff5ebaef58a4589d1833b3a561d7eace1e1badf24ce"
     );
     assert_eq!(
         rust_lock["guidebook_sha256"],
-        "094ffdf12575dbebe31e6c47c19e0850a180bd5f1bc7c414a891b04e6466f8b8"
+        "e6ddc3328b3c2ca07fbf4e53fe731c21a8c0036ee7b760e0ee0e1ad1893a4efe"
     );
-    assert_eq!(rust_lock["rule_count"], 163);
+    assert_eq!(rust_lock["rule_count"], 164);
     assert_eq!(rust_lock["verification_rule_count"], 46);
     let rust_guide = fs::read(rust_root.join("GUIDEBOOK.md")).unwrap();
     assert_eq!(
@@ -303,7 +303,7 @@ fn historical_python_and_current_rust_cli_match_independent_goldens() {
     );
     assert_eq!(
         stdout(&rust_check),
-        "Repository structural checks passed (163 standing rules + 46 verification rules).\n"
+        "Repository structural checks passed (164 standing rules + 46 verification rules).\n"
     );
     assert_eq!(
         snapshot_tree(&rust_root),
