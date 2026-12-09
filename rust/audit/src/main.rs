@@ -34,7 +34,7 @@ const FAMILIES: &[(&str, usize)] = &[
     ("COM", 10),
     ("RES", 13),
     ("ENG", 20),
-    ("SEC", 8),
+    ("SEC", 10),
     ("OPS", 10),
     ("AUD", 20),
     ("EVO", 28),
@@ -517,7 +517,7 @@ mod tests {
             audit(&f.root).unwrap(),
             Summary {
                 sources: 14,
-                rules: 160,
+                rules: 162,
                 verification_rules: 46
             }
         );
@@ -553,6 +553,35 @@ mod tests {
         let error = audit(&f.root).unwrap_err();
         assert!(error.contains("RES-013"), "Unexpected audit error: {error}");
     }
+    #[test]
+    fn required_secrets_rules_cannot_be_removed_from_consistent_rebuild() {
+        for id in ["SEC-009", "SEC-010"] {
+            let f = Fixture::new();
+            let path = "rules/40-security.md";
+            let mut original = f.read(path);
+            for required in ["SEC-009", "SEC-010"] {
+                if !original
+                    .lines()
+                    .any(|line| line.starts_with(&format!("- **{required}**")))
+                {
+                    original.push_str(&format!("- **{required}** Synthetic requirement.\n"));
+                }
+            }
+            f.write(path, &original);
+            f.rebuild();
+            assert!(audit(&f.root).is_ok());
+            let marker = format!("- **{id}**");
+            let remaining = original
+                .split_inclusive('\n')
+                .filter(|line| !line.starts_with(&marker))
+                .collect::<String>();
+            f.write(path, &remaining);
+            f.rebuild();
+            let error = audit(&f.root).unwrap_err();
+            assert!(error.contains(id), "{error}");
+        }
+    }
+
     #[test]
     fn bold_prose_and_fenced_examples_do_not_declare_rules() {
         assert_eq!(ids("- **AUD-001** actual\n**AUD-001** prose\n```md\n- **AUD-002** example\n```\n~~~md\n- **AUD-003** example\n~~~\n", 3).unwrap(), BTreeSet::from(["AUD-001".to_owned()]));
@@ -710,7 +739,7 @@ mod tests {
             audit(&f.root).unwrap(),
             Summary {
                 sources: 14,
-                rules: 160,
+                rules: 162,
                 verification_rules: 46
             }
         );

@@ -361,6 +361,38 @@ fn required_research_prevalence_rule_cannot_be_removed() {
     );
 }
 
+#[test]
+fn required_secrets_rules_cannot_be_removed_before_regeneration() {
+    for id in ["SEC-009", "SEC-010"] {
+        let dir = fixture();
+        let root = dir.path();
+        let path = root.join("rules/40-security.md");
+        let original = fs::read_to_string(&path).unwrap();
+        let marker = format!("- **{id}**");
+        assert_eq!(
+            original
+                .lines()
+                .filter(|line| line.starts_with(&marker))
+                .count(),
+            1
+        );
+        let guide = fs::read(root.join("GUIDEBOOK.md")).unwrap();
+        let lock = fs::read(root.join("guidebook-lock.json")).unwrap();
+        let remaining = original
+            .split_inclusive('\n')
+            .filter(|line| !line.starts_with(&marker))
+            .collect::<String>();
+        fs::write(path, remaining).unwrap();
+        let error = toe_tickling::guide::build(root).unwrap_err();
+        assert!(
+            error.contains(&format!("Missing existing standing rule {id}")),
+            "{error}"
+        );
+        assert_eq!(fs::read(root.join("GUIDEBOOK.md")).unwrap(), guide);
+        assert_eq!(fs::read(root.join("guidebook-lock.json")).unwrap(), lock);
+    }
+}
+
 fn assert_source_change_rejects_audits(path: &str, staged: bool) {
     let dir = fixture();
     assert!(
