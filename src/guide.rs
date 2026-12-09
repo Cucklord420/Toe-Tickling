@@ -168,7 +168,7 @@ fn validate_module_ids(ids: &BTreeSet<String>) -> Result<()> {
         ("COM", 10),
         ("RES", 13),
         ("ENG", 20),
-        ("SEC", 8),
+        ("SEC", 10),
         ("OPS", 10),
         ("AUD", 20),
         ("EVO", 28),
