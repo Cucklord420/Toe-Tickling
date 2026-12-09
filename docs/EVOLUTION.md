@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.8 — 12-09-2026
+
+Security and privacy take precedence over delivery. Strengthen SEC-004, SEC-007 and SEC-008; add SEC-009 and SEC-010 for runtime secret references, protected storage, password verification and exposure response. Scenario S35 exercises the distinction. No change to permission, review or deployment gates; no live adoption is asserted.
+
 ## 1.2.7 — 12-07-2026
 
 Issue #34 records the owner's standing requirement for clear task labels, stable identity across fresh/resumed/cross-agent work, meaningful subtask checkpoints, deliberate corrections without duplicate tasks, privacy-safe public projections, and silent automation. EXEC-014 and S34 preserve those requirements without treating labels as authorization or proof of completion. The source and generated guide can be mechanically validated; actual runtime adoption across the acceptance paths remains unverified and must stay open until observed.

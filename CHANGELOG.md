@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.8 — 12-09-2026
+
+Security and privacy take precedence over delivery. Strengthen SEC-004, SEC-007 and SEC-008; add SEC-009 and SEC-010 for runtime secret references, protected storage, password verification and exposure response. Scenario S35 exercises the distinction. No change to permission, review or deployment gates; no live adoption is asserted.
+
 ## 1.2.7 — 12-07-2026
 
 - Add owner-directed EXEC-014 and scenario S34 for descriptive task labels, stable identity across handoffs and retries, checkpoint continuity, privacy-safe public projection, and silent automation. Existing runtime behavior has not yet been demonstrated; preserve actual adoption acceptance as open work.
