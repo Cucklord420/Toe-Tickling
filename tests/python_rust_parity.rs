@@ -82,10 +82,15 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
+const RUST_POLICY_VERSION: &str = "1.2.8";
+const RUST_SOURCE_SHA256: &str = "0b8aa3df08f96cadc2f0cb4d1faf34f3af021b9862c521ff69509fb644f13d5c";
+const RUST_STANDING_RULE_COUNT: u64 = 166;
+const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
+
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "e6ddc3328b3c2ca07fbf4e53fe731c21a8c0036ee7b760e0ee0e1ad1893a4efe",
+        "f491f8c7ec86f3dda445a264b2a1ad2161f5c04987408f244bbf1954f036992d",
     ),
     (
         "RULEBOOK.md",
@@ -93,7 +98,7 @@ const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
     (
         "guidebook-lock.json",
-        "4d847f960ac0666476b9f7ccd149e6f9695cccbd80c5d31c258f89bf19c006a5",
+        "e0e36ee74a16e3ad678a7f371cdd0f9add777d19875f55b6eb6c1af6964ad897",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
@@ -270,23 +275,7 @@ fn historical_python_and_current_rust_cli_match_independent_goldens() {
         "Rust build changed files outside its generated artifact set"
     );
 
-    let rust_lock = read_json(&rust_root.join("guidebook-lock.json"));
-    assert_eq!(rust_lock["policy_version"], "1.2.7");
-    assert_eq!(
-        rust_lock["source_sha256"],
-        "14d90cba5079b2edf8dd2ff5ebaef58a4589d1833b3a561d7eace1e1badf24ce"
-    );
-    assert_eq!(
-        rust_lock["guidebook_sha256"],
-        "e6ddc3328b3c2ca07fbf4e53fe731c21a8c0036ee7b760e0ee0e1ad1893a4efe"
-    );
-    assert_eq!(rust_lock["rule_count"], 164);
-    assert_eq!(rust_lock["verification_rule_count"], 46);
-    let rust_guide = fs::read(rust_root.join("GUIDEBOOK.md")).unwrap();
-    assert_eq!(
-        sha256_hex(&rust_guide),
-        rust_lock["guidebook_sha256"].as_str().unwrap()
-    );
+    assert_rust_lock_golden(&rust_root);
 
     let rust_before_check = snapshot_tree(&rust_root);
     let rust_check = run_rust(&rust_root, &unrelated, &["check"]);
@@ -303,7 +292,9 @@ fn historical_python_and_current_rust_cli_match_independent_goldens() {
     );
     assert_eq!(
         stdout(&rust_check),
-        "Repository structural checks passed (164 standing rules + 46 verification rules).\n"
+        format!(
+            "Repository structural checks passed ({RUST_STANDING_RULE_COUNT} standing rules + {RUST_VERIFICATION_RULE_COUNT} verification rules).\n"
+        )
     );
     assert_eq!(
         snapshot_tree(&rust_root),
@@ -1258,6 +1249,31 @@ fn changed_snapshot_entries(
         .filter(|path| before.get(*path) != after.get(*path))
         .cloned()
         .collect()
+}
+
+// Catch a stale policy baseline in the default Rust suite, without Python.
+#[test]
+fn committed_rust_goldens_match_policy_revision() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert_artifact_goldens(root, RUST_ARTIFACT_GOLDENS);
+    assert_rust_lock_golden(root);
+}
+
+fn assert_rust_lock_golden(root: &Path) {
+    let lock = read_json(&root.join("guidebook-lock.json"));
+    let expected_guidebook_digest = RUST_ARTIFACT_GOLDENS
+        .iter()
+        .find(|(path, _)| *path == "GUIDEBOOK.md")
+        .expect("guidebook digest must be pinned")
+        .1;
+    assert_eq!(lock["policy_version"], RUST_POLICY_VERSION);
+    assert_eq!(lock["source_sha256"], RUST_SOURCE_SHA256);
+    assert_eq!(lock["guidebook_sha256"], expected_guidebook_digest);
+    assert_eq!(lock["rule_count"], RUST_STANDING_RULE_COUNT);
+    assert_eq!(
+        lock["verification_rule_count"],
+        RUST_VERIFICATION_RULE_COUNT
+    );
 }
 
 fn assert_artifact_goldens(root: &Path, expected: &[(&str, &str)]) {
