@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9 — 12-15-2026
+
+- Update EXEC-009 and the agent entry point to request parallel help when it saves meaningful time without sacrificing quality or adds independent review. Keep simple work with the lead and require explicit permission for a downgrade.
+- Add S36 for mixed helper settings, private context and a single writer. Refresh the guide, integrity records and expected Rust output hashes. No runtime defaults or access rights change.
+
 ## 1.2.8 — 12-09-2026
 
 Security and privacy take precedence over delivery. Strengthen SEC-004, SEC-007 and SEC-008; add SEC-009 and SEC-010 for runtime secret references, protected storage, password verification and exposure response. Scenario S35 exercises the distinction. No change to permission, review or deployment gates; no live adoption is asserted.

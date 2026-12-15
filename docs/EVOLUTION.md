@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.9 — 12-15-2026
+
+The owner requested a standing default for useful parallel work. EXEC-009 now weighs time and independent review against coordination and usage costs. It requires matching model and reasoning settings by default, limits shared context and keeps verification with the lead. S36 covers lower and unknown settings and shared edit ownership. Existing approval and privacy boundaries remain in force. A guide update alone cannot establish adoption or equal outcomes across runtimes.
+
 ## 1.2.8 — 12-09-2026
 
 Security and privacy take precedence over delivery. Strengthen SEC-004, SEC-007 and SEC-008; add SEC-009 and SEC-010 for runtime secret references, protected storage, password verification and exposure response. Scenario S35 exercises the distinction. No change to permission, review or deployment gates; no live adoption is asserted.
