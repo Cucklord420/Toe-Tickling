@@ -1,6 +1,9 @@
+#[cfg(any(target_os = "linux", windows))]
 use sha2::Digest;
+#[cfg(any(target_os = "linux", windows))]
+use std::collections::BTreeSet;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
     io::Write,
     path::Path,
@@ -359,6 +362,65 @@ fn required_research_prevalence_rule_cannot_be_removed() {
         error.contains("Missing existing standing rule RES-013"),
         "Unexpected validation error: {error}"
     );
+}
+
+#[test]
+fn all_portable_prompts_follow_a_configured_branch_change() {
+    let dir = fixture();
+    let path = dir.path().join("policy.json");
+    let mut policy: serde_json::Value = read_json(&path).unwrap();
+    policy["default_branch"] = serde_json::json!("release/verified");
+    write_json(&path, &policy).unwrap();
+    guide::build(dir.path()).unwrap();
+    for name in ["STANDING_MEMORY.md", "USE_WITH_ANY_MODEL.md"] {
+        let prompt = fs::read_to_string(dir.path().join("prompts").join(name)).unwrap();
+        assert!(
+            prompt.contains("/blob/release/verified/GUIDEBOOK.md"),
+            "{name}"
+        );
+        assert!(!prompt.contains("/blob/main/"), "{name}");
+    }
+}
+
+#[test]
+fn invalid_branch_cannot_redirect_a_portable_prompt() {
+    let dir = fixture();
+    let path = dir.path().join("policy.json");
+    let mut policy: serde_json::Value = read_json(&path).unwrap();
+    for branch in [
+        "",
+        "../other",
+        "release//other",
+        "/other",
+        "branch?alt",
+        "main#other",
+        "v\nmore",
+        "test.lock",
+        "test..tag",
+        "refs/heads/main",
+        "abcdef0123456789abcdef0123456789abcdef01",
+    ] {
+        policy["default_branch"] = serde_json::json!(branch);
+        write_json(&path, &policy).unwrap();
+        assert!(guide::build(dir.path()).is_err(), "{branch:?}");
+    }
+}
+
+#[test]
+fn required_configuration_rule_cannot_be_removed_before_regeneration() {
+    let dir = fixture();
+    let root = dir.path();
+    let path = root.join("rules/30-engineering.md");
+    let text = fs::read_to_string(&path).unwrap();
+    let without_rule = text
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("- **ENG-021**"))
+        .collect::<String>();
+    fs::write(&path, without_rule).unwrap();
+    let before = fs::read(root.join("GUIDEBOOK.md")).unwrap();
+    let result = guide::build(root);
+    assert!(result.is_err_and(|e| e.contains("Missing existing standing rule ENG-021")));
+    assert_eq!(fs::read(root.join("GUIDEBOOK.md")).unwrap(), before);
 }
 
 #[test]

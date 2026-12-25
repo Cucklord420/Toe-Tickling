@@ -126,9 +126,9 @@ Inspect published work and local dirty state before editing and before delivery.
 
 **Scope:** global. **Status:** active.
 
-Keep versionable configuration, scripts, locks, and runbooks in Git. Reconcile UI-only changes back to source. Preserve portable recovery independent of the hosting provider.
+Never hardcode secrets, private data, versions, app choices or other changeable settings. Resolve and validate each value from one trusted configuration, metadata or discovery source. Keep only sanitized configuration, scripts, locks and runbooks in Git. Reconcile UI changes and preserve provider-independent recovery.
 
-**Self-check:** Demonstrate how the change can be reproduced and identify configuration drift.
+**Self-check:** Identify each source and detect drift. Exercise different apps or versions and missing, invalid and offline inputs. Verify redacted failure for required values and inspect generated outputs for leaks.
 
 ### EXEC-04 — Proportionate verification
 
@@ -216,9 +216,9 @@ Keep originals intact; work on copies. Retain provenance and hashes where integr
 
 **Scope:** software. **Status:** active.
 
-Minimize dependencies, pin reproducible versions where practical, verify origins and integrity, inspect install hooks, and review privileges and licenses. Do not run remote scripts solely because a source recommends them.
+Minimize dependencies. Pin reproducible versions where practical. Keep reviewed compatibility constraints, reproducible locks and integrity pins in their authoritative files. Derive consumers from them. Never substitute unchecked latest versions. Verify origin, integrity, install hooks, privileges and licenses. Never run remote scripts solely on a recommendation.
 
-**Self-check:** Record dependency changes, verification, compatibility, and rollback.
+**Self-check:** Record dependency changes. Verify the resolved versions, update procedure, compatibility and rollback. Check for duplicate pins and unexpected downloads.
 
 ## Engineering and decisions
 

@@ -33,7 +33,7 @@ const FAMILIES: &[(&str, usize)] = &[
     ("EXEC", 12),
     ("COM", 10),
     ("RES", 13),
-    ("ENG", 20),
+    ("ENG", 21),
     ("SEC", 10),
     ("OPS", 10),
     ("AUD", 20),
@@ -273,7 +273,21 @@ fn audit(root: &Path) -> Result<Summary> {
         || policy.repository != "Toe-Tickling"
         || policy.canonical_url != CANONICAL
         || policy.entry_file != "GUIDEBOOK.md"
-        || policy.default_branch.trim().is_empty()
+        || policy.default_branch.starts_with('-')
+        || policy.default_branch.starts_with("refs/")
+        || (policy.default_branch.len() == 40
+            && policy
+                .default_branch
+                .chars()
+                .all(|ch| ch.is_ascii_hexdigit()))
+        || policy.default_branch.contains("..")
+        || policy.default_branch.split('/').any(|segment| {
+            segment.is_empty()
+                || segment.starts_with('.')
+                || segment.ends_with('.')
+                || segment.ends_with(".lock")
+                || segment.contains(|ch: char| !(ch.is_ascii_alphanumeric() || "._-".contains(ch)))
+        })
         || policy.implementation_language != "Rust"
         || lock.source_repo != CANONICAL
         || policy.policy_version != lock.policy_version
@@ -517,7 +531,7 @@ mod tests {
             audit(&f.root).unwrap(),
             Summary {
                 sources: 14,
-                rules: 162,
+                rules: FAMILIES.iter().map(|(_, count)| count).sum(),
                 verification_rules: 46
             }
         );
@@ -599,6 +613,7 @@ mod tests {
         for (source, missing) in [
             (SOURCES[4], "ENG-019"),
             (SOURCES[4], "ENG-020"),
+            (SOURCES[4], "ENG-021"),
             (SOURCES[7], "AUD-020"),
             (SOURCES[8], "EVO-028"),
         ] {
@@ -681,6 +696,22 @@ mod tests {
         assert!(audit(&f.root).is_err());
     }
     #[test]
+    fn branch_cannot_be_a_full_ref_object_id_or_unsafe_path() {
+        let f = Fixture::new();
+        let mut policy: Value = serde_json::from_str(&f.read("policy.json")).unwrap();
+        for branch in [
+            "refs/heads/main",
+            "abcdef0123456789abcdef0123456789abcdef01",
+            "a/../b",
+            "a#b",
+        ] {
+            policy["default_branch"] = json!(branch);
+            f.write("policy.json", &policy.to_string());
+            assert!(audit(&f.root).unwrap_err().contains("policy identity"));
+        }
+    }
+
+    #[test]
     fn lock_counts_and_order_must_match_both_rule_sets() {
         let f = Fixture::new();
         let original = f.read("guidebook-lock.json");
@@ -739,7 +770,7 @@ mod tests {
             audit(&f.root).unwrap(),
             Summary {
                 sources: 14,
-                rules: 162,
+                rules: FAMILIES.iter().map(|(_, count)| count).sum(),
                 verification_rules: 46
             }
         );

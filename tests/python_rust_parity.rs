@@ -11,7 +11,6 @@ use tempfile::{Builder, TempDir};
 const PYTHON_REFERENCE_COMMIT: &str = "0bdc6fed00c35cec4ff3bf756da9d1f9dbb0c3a9";
 const PYTHON_REFERENCE_SCRIPT_SHA256: &str =
     "e80694f6d6a0a3686c79eed8b10da0892394f5f0d65f04f423cf815b4dc28552";
-const PYTHON_REFERENCE_VERSION: &str = "Python 3.15.2";
 
 const SENSITIVE_CHILD_ENV: &[&str] = &[
     "GITHUB_TOKEN",
@@ -82,47 +81,46 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
-const RUST_POLICY_VERSION: &str = "1.2.9";
-const RUST_SOURCE_SHA256: &str = "ea00f2aa1aa2a27cf3f7335a68169a30fd60b391ca7e49fe866b8d161b0cc636";
-const RUST_STANDING_RULE_COUNT: u64 = 166;
+const RUST_SOURCE_SHA256: &str = "6dafcec65385d4ab89fe69da520db2852035b0c1fbfc6d7ee65b5bbc4621fe86";
+const RUST_STANDING_RULE_COUNT: u64 = 167;
 const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
 
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "c6cfac715060f2decc30a12491af013dbb2a1c7e318552c7f5eb4bee4321484e",
+        "857df78abed106b70595a014a13f06d6e0f6863511c2598260f6f855c8ddf7be",
     ),
     (
         "RULEBOOK.md",
-        "71a2ee38eca98c45d1a178033fc216af7365a45eec8a9d107a9923151d2db652",
+        "050b2884a5e3cd41ebf888673104a7fd5ce91cfaefbab7d6398aa226986b39e1",
     ),
     (
         "guidebook-lock.json",
-        "a6d52f2689b4c60209c6dc8f23fb610e2f18122025dadb4c23c2ab327bdaf50a",
+        "9233fa45bd8cb73b80d9634bfeb800d760a95e0ce760409c313dbe27c028226d",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
-        "84a43f97d374f07341c937cc393b0dce0e0380e062146fa2c645cc815a2b42a8",
+        "ce86141224987f149bf013a746e321bc942074b7531eece6cb496ddf49e56d8e",
     ),
     (
         "prompts/STANDING_MEMORY.md",
-        "62a74370899f37e7fc25a4938ae0aeb842103cf6eae45391f0438a348860c635",
+        "11a9d11026fe10b42bc899dfc37e8e4c4a738e36d050b4786c536846d66f43c8",
     ),
     (
         "CLAUDE.md",
-        "8b7113d7777fa8411d3b3a3400d460a9c24a01e0ade2e4289a91519b0f81d1db",
+        "27656e418e825089f14116eae9c35378d5b51ed7c38967e2c90b705479858931",
     ),
     (
         "GEMINI.md",
-        "cefdcf2dac212b67f9bd83d906e36dadbb58dd0692c9c655fb585d847ea64c2a",
+        "50f6aab38572049446d78651f2b0cae3fafe1a027d76d926a2339f31a5cc0b71",
     ),
     (
         ".github/copilot-instructions.md",
-        "f48ce44f0e056ae559895ea72137cf0b0f08ea263fee21e51df02e1c2b3a4c24",
+        "100d28b9412dd611d6bd2f699d935dc2c6b676dfa319ae08e027ffcb242787da",
     ),
     (
         ".cursor/rules/justin-guidebook.mdc",
-        "f3899110887166721ffef4726983c4a6147efa817e5ec858fa4f0054aef3017a",
+        "6e2e02b72dc52cce848a2c9b9b42cf300269817097d50cd8d03ad63a01b5f935",
     ),
 ];
 
@@ -942,9 +940,40 @@ fn canonical_temp_parent() -> PathBuf {
     canonical
 }
 
+fn reference_version(workflow: &str) -> Option<String> {
+    let config: serde_yaml_ng::Value = serde_yaml_ng::from_str(workflow).ok()?;
+    let mut steps = config["jobs"]["validate-python-rust-parity"]["steps"]
+        .as_sequence()?
+        .iter()
+        .filter(|step| step["id"].as_str() == Some("setup-python"));
+    let pin = steps.next()?["with"]["python-version"].as_str()?;
+    if steps.next().is_some()
+        || !regex::Regex::new(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+            .ok()?
+            .is_match(pin)
+    {
+        return None;
+    }
+    Some(pin.to_owned())
+}
+
+#[test]
+fn historical_interpreter_must_be_an_unambiguous_exact_pin() {
+    let workflow = include_str!("../.github/workflows/validate.yml");
+    let pin = reference_version(workflow).expect("workflow must pin the reference interpreter");
+    for value in ["", "latest", "3.x", "3.1", "3.2.1-beta", "3.1.2\nother"] {
+        assert!(reference_version(&workflow.replace(&pin, value)).is_none());
+    }
+    let duplicate = workflow.replace(
+        "id: setup-python",
+        "id: setup-python\n        with: {python-version: '1.2.3'}\n      - id: setup-python",
+    );
+    assert!(reference_version(&duplicate).is_none());
+}
+
 fn python_executable() -> std::ffi::OsString {
     env::var_os("TOE_PYTHON_REFERENCE")
-        .expect("TOE_PYTHON_REFERENCE must point to the pinned Python 3.15.2 interpreter")
+        .expect("TOE_PYTHON_REFERENCE must point to the interpreter pinned in the parity workflow")
 }
 
 fn verify_python_version() {
@@ -961,7 +990,9 @@ fn verify_python_version() {
         stderr(&output)
     );
     let version = format!("{}{}", stdout(&output), stderr(&output));
-    assert_eq!(version.trim(), PYTHON_REFERENCE_VERSION);
+    let pin = reference_version(include_str!("../.github/workflows/validate.yml"))
+        .expect("parity workflow must select one exact Python release");
+    assert_eq!(version.trim(), format!("Python {pin}"));
 }
 
 fn clone_python_reference(parent: &TempDir, name: &str) -> PathBuf {
@@ -1266,7 +1297,10 @@ fn assert_rust_lock_golden(root: &Path) {
         .find(|(path, _)| *path == "GUIDEBOOK.md")
         .expect("guidebook digest must be pinned")
         .1;
-    assert_eq!(lock["policy_version"], RUST_POLICY_VERSION);
+    assert_eq!(
+        lock["policy_version"],
+        read_json(&root.join("policy.json"))["policy_version"]
+    );
     assert_eq!(lock["source_sha256"], RUST_SOURCE_SHA256);
     assert_eq!(lock["guidebook_sha256"], expected_guidebook_digest);
     assert_eq!(lock["rule_count"], RUST_STANDING_RULE_COUNT);

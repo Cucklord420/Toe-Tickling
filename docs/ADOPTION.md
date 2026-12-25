@@ -2,6 +2,10 @@
 
 A repository cannot force every model to read or obey it. Adoption needs an entry point, a known revision, sufficient context, and observed behavior. This guide defines the desired contract; each runtime still controls instruction priority and tool permissions.
 
+## New projects and imports
+
+At creation, fork, import or handoff, preserve the project's instructions and include ENG-021 in the active entry point. Confirm the effective instructions with the target tool. Check a changed app or version, unavailable private configuration and offline resolution using synthetic values. Review managed files after regeneration. Treat historical snapshots as evidence and apply the live rule through the active overlay.
+
 ## Setup by runtime
 
 | Runtime | Integration action | Verification |
