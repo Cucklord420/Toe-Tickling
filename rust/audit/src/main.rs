@@ -524,17 +524,17 @@ mod tests {
         }
     }
 
+    // Independent expectation for the minimum-ID fixture, which omits IDs beyond the guarded ranges.
+    const SYNTHETIC_SUMMARY: Summary = Summary {
+        sources: 14,
+        rules: 163,
+        verification_rules: 46,
+    };
+
     #[test]
     fn full_synthetic_bundle_passes_with_separate_counts() {
         let f = Fixture::new();
-        assert_eq!(
-            audit(&f.root).unwrap(),
-            Summary {
-                sources: 14,
-                rules: FAMILIES.iter().map(|(_, count)| count).sum(),
-                verification_rules: 46
-            }
-        );
+        assert_eq!(audit(&f.root).unwrap(), SYNTHETIC_SUMMARY);
     }
     #[test]
     fn research_prevalence_rule_cannot_be_removed_after_consistent_rebuild() {
@@ -766,14 +766,7 @@ mod tests {
         f.write("RULEBOOK.md", &rulebook);
         f.rebuild();
 
-        assert_eq!(
-            audit(&f.root).unwrap(),
-            Summary {
-                sources: 14,
-                rules: FAMILIES.iter().map(|(_, count)| count).sum(),
-                verification_rules: 46
-            }
-        );
+        assert_eq!(audit(&f.root).unwrap(), SYNTHETIC_SUMMARY);
     }
 
     #[test]

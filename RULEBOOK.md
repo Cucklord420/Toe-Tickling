@@ -126,9 +126,9 @@ Inspect published work and local dirty state before editing and before delivery.
 
 **Scope:** global. **Status:** active.
 
-Never hardcode secrets, private data, versions, app choices or other changeable settings. Resolve and validate each value from one trusted configuration, metadata or discovery source. Keep only sanitized configuration, scripts, locks and runbooks in Git. Reconcile UI changes and preserve provider-independent recovery.
+Keep safe, versionable configuration, templates, scripts, locks and runbooks in Git. Reconcile UI-only changes back to source. Separate machine and deployment settings from portable logic and instructions under ENG-021. Keep private values outside version control and preserve recovery independent of the hosting provider. Resolve each changeable setting from one validated source. Never hardcode secrets or mutable values.
 
-**Self-check:** Identify each source and detect drift. Exercise different apps or versions and missing, invalid and offline inputs. Verify redacted failure for required values and inspect generated outputs for leaks.
+**Self-check:** Demonstrate reproducibility and identify drift. For variable settings, check the real consumer from a clean environment and after a relevant path or version change. Test precedence, missing or invalid overrides, restart behavior and rollback where applicable. Inspect examples and generated output for private or stale values. Exercise changed apps or versions, redacted failure and offline behavior.
 
 ### EXEC-04 — Proportionate verification
 

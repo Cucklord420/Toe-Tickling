@@ -1,7 +1,3 @@
-#[cfg(any(target_os = "linux", windows))]
-use sha2::Digest;
-#[cfg(any(target_os = "linux", windows))]
-use std::collections::BTreeSet;
 use std::{
     collections::BTreeMap,
     fs,
@@ -407,28 +403,15 @@ fn invalid_branch_cannot_redirect_a_portable_prompt() {
 }
 
 #[test]
-fn required_configuration_rule_cannot_be_removed_before_regeneration() {
-    let dir = fixture();
-    let root = dir.path();
-    let path = root.join("rules/30-engineering.md");
-    let text = fs::read_to_string(&path).unwrap();
-    let without_rule = text
-        .split_inclusive('\n')
-        .filter(|line| !line.starts_with("- **ENG-021**"))
-        .collect::<String>();
-    fs::write(&path, without_rule).unwrap();
-    let before = fs::read(root.join("GUIDEBOOK.md")).unwrap();
-    let result = guide::build(root);
-    assert!(result.is_err_and(|e| e.contains("Missing existing standing rule ENG-021")));
-    assert_eq!(fs::read(root.join("GUIDEBOOK.md")).unwrap(), before);
-}
-
-#[test]
-fn required_secrets_rules_cannot_be_removed_before_regeneration() {
-    for id in ["SEC-009", "SEC-010"] {
+fn required_configuration_and_secrets_rules_cannot_be_removed_before_regeneration() {
+    for (source, id) in [
+        ("rules/30-engineering.md", "ENG-021"),
+        ("rules/40-security.md", "SEC-009"),
+        ("rules/40-security.md", "SEC-010"),
+    ] {
         let dir = fixture();
         let root = dir.path();
-        let path = root.join("rules/40-security.md");
+        let path = root.join(source);
         let original = fs::read_to_string(&path).unwrap();
         let marker = format!("- **{id}**");
         assert_eq!(
@@ -1475,6 +1458,9 @@ fn a_bold_prose_reference_cannot_replace_a_rule_declaration() {
 #[test]
 #[cfg(any(target_os = "linux", windows))]
 fn adoption_cli_runs_from_an_unrelated_directory_and_path_with_spaces() {
+    use sha2::Digest;
+    use std::collections::BTreeSet;
+
     let source = fixture();
     let unrelated = tempfile::tempdir().unwrap();
     let target_root = tempfile::tempdir().unwrap();
