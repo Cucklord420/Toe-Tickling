@@ -81,14 +81,14 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
-const RUST_SOURCE_SHA256: &str = "89dc0ba781dc22d53c1f97499682247b580c612eb791513fc8088a345a4241b1";
+const RUST_SOURCE_SHA256: &str = "3c9dcbb2965092d503d64d1a847b1223e14889993b59b20d18cce651ab26568f";
 const RUST_STANDING_RULE_COUNT: u64 = 167;
 const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
 
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "3ef03a418c710d1c222bafb0a9569518fb6cdf55a41695ee1c3fbfecf4e581af",
+        "2a39d4d6f63e69c1335adc264d3cbe41d41f1b4a9433aa9bebca48726fd263f5",
     ),
     (
         "RULEBOOK.md",
@@ -96,7 +96,7 @@ const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
     (
         "guidebook-lock.json",
-        "9249f8f51763b5dddd93470fe4a4d3ec244e90a78f60ce94ae4d824ccf800598",
+        "f99cc79482d423349fd7755ce3b170d30bed941eb2769be5189b73b19aea9ff5",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
@@ -971,28 +971,99 @@ fn historical_interpreter_must_be_an_unambiguous_exact_pin() {
     assert!(reference_version(&duplicate).is_none());
 }
 
-fn python_executable() -> std::ffi::OsString {
-    env::var_os("TOE_PYTHON_REFERENCE")
-        .expect("TOE_PYTHON_REFERENCE must point to the interpreter pinned in the parity workflow")
+#[test]
+fn reference_interpreter_rejects_invalid_settings_without_echoing_them() {
+    let parent = fixture_tempdir();
+    let missing = parent.path().join("private-marker");
+    for raw in [
+        None,
+        Some(Path::new("")),
+        Some(Path::new("  ")),
+        Some(Path::new("private-marker")),
+        Some(Path::new("../private-marker")),
+        Some(parent.path()),
+        Some(missing.as_path()),
+    ] {
+        let err = reference_interpreter(raw).expect_err("invalid interpreter accepted");
+        assert!(!err.contains("private-marker"));
+    }
+    let known = env::current_exe().unwrap();
+    assert_eq!(
+        reference_interpreter(Some(&known)).unwrap(),
+        fs::canonicalize(known).unwrap()
+    );
 }
 
-fn verify_python_version() {
-    let mut command = Command::new(python_executable());
+#[cfg(unix)]
+#[test]
+fn reference_interpreter_follows_a_relocated_executable_and_rejects_data() {
+    use std::os::unix::fs::symlink;
+    let temp = fixture_tempdir();
+    let original = temp.path().join("original");
+    let moved = temp.path().join("relocated directory");
+    fs::create_dir(&original).unwrap();
+    symlink(env::current_exe().unwrap(), original.join("tool")).unwrap();
+    let executable = reference_interpreter(Some(&original.join("tool"))).unwrap();
+    fs::rename(&original, &moved).unwrap();
+    assert!(reference_interpreter(Some(&original.join("tool"))).is_err());
+    assert_eq!(
+        reference_interpreter(Some(&moved.join("tool"))).unwrap(),
+        executable
+    );
+    let data = moved.join("data");
+    fs::write(&data, "fixture").unwrap();
+    assert!(reference_interpreter(Some(&data)).is_err());
+    let mut command = Command::new(executable);
+    isolate_child_environment(&mut command);
+    let output = command.current_dir(moved).arg("--list").output().unwrap();
+    assert!(output.status.success());
+}
+
+fn reference_interpreter(path: Option<&Path>) -> Result<PathBuf, &'static str> {
+    const INVALID: &str =
+        "TOE_PYTHON_REFERENCE requires an absolute path to the approved interpreter";
+    let path = path.filter(|value| value.is_absolute()).ok_or(INVALID)?;
+    let executable = fs::canonicalize(path).map_err(|_| INVALID)?;
+    let metadata = fs::metadata(&executable).map_err(|_| INVALID)?;
+    if !metadata.is_file() {
+        return Err(INVALID);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(INVALID);
+        }
+    }
+    #[cfg(windows)]
+    if !executable
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("exe"))
+    {
+        return Err(INVALID);
+    }
+    Ok(executable)
+}
+
+fn verified_python_interpreter() -> PathBuf {
+    let pin = reference_version(include_str!("../.github/workflows/validate.yml"))
+        .expect("parity workflow must select one exact Python release");
+    let configured = env::var_os("TOE_PYTHON_REFERENCE").map(PathBuf::from);
+    let executable =
+        reference_interpreter(configured.as_deref()).unwrap_or_else(|reason| panic!("{reason}"));
+    let mut command = Command::new(&executable);
     command
         .args(["-I", "-B", "--version"])
         .env_remove("PYTHONPATH")
         .env_remove("PYTHONHOME");
     isolate_child_environment(&mut command);
     let output = command.output().expect("start pinned Python interpreter");
-    assert!(
-        output.status.success(),
-        "Python --version failed: {}",
-        stderr(&output)
-    );
     let version = format!("{}{}", stdout(&output), stderr(&output));
-    let pin = reference_version(include_str!("../.github/workflows/validate.yml"))
-        .expect("parity workflow must select one exact Python release");
-    assert_eq!(version.trim(), format!("Python {pin}"));
+    assert!(
+        output.status.success() && version.trim() == format!("Python {pin}"),
+        "reference interpreter does not match the exact workflow pin"
+    );
+    executable
 }
 
 fn clone_python_reference(parent: &TempDir, name: &str) -> PathBuf {
@@ -1159,8 +1230,8 @@ fn prepare_target(target: &Path) {
 }
 
 fn run_python<S: AsRef<std::ffi::OsStr>>(root: &Path, cwd: &Path, args: &[S]) -> Output {
-    verify_python_version();
-    let mut command = Command::new(python_executable());
+    let executable = verified_python_interpreter();
+    let mut command = Command::new(executable);
     command
         .args(["-I", "-B"])
         .arg(root.join("scripts/guidebook.py"))
