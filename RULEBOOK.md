@@ -126,9 +126,9 @@ Inspect published work and local dirty state before editing and before delivery.
 
 **Scope:** global. **Status:** active.
 
-Keep versionable configuration, scripts, locks, and runbooks in Git. Reconcile UI-only changes back to source. Preserve portable recovery independent of the hosting provider.
+Keep safe, versionable configuration, templates, scripts, locks and runbooks in Git. Reconcile UI-only changes back to source. Separate machine and deployment settings from portable logic and instructions under ENG-021. Keep private values outside version control and preserve recovery independent of the hosting provider.
 
-**Self-check:** Demonstrate how the change can be reproduced and identify configuration drift.
+**Self-check:** Demonstrate reproducibility and identify drift. For variable settings, check the real consumer from a clean environment and after a relevant path or version change. Test precedence, missing or invalid overrides, restart behavior and rollback where applicable. Inspect examples and generated output for private or stale values.
 
 ### EXEC-04 — Proportionate verification
 

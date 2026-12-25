@@ -1,6 +1,5 @@
-use sha2::Digest;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
     io::Write,
     path::Path,
@@ -362,11 +361,15 @@ fn required_research_prevalence_rule_cannot_be_removed() {
 }
 
 #[test]
-fn required_secrets_rules_cannot_be_removed_before_regeneration() {
-    for id in ["SEC-009", "SEC-010"] {
+fn required_configuration_and_secrets_rules_cannot_be_removed_before_regeneration() {
+    for (source, id) in [
+        ("rules/30-engineering.md", "ENG-021"),
+        ("rules/40-security.md", "SEC-009"),
+        ("rules/40-security.md", "SEC-010"),
+    ] {
         let dir = fixture();
         let root = dir.path();
-        let path = root.join("rules/40-security.md");
+        let path = root.join(source);
         let original = fs::read_to_string(&path).unwrap();
         let marker = format!("- **{id}**");
         assert_eq!(
@@ -1413,6 +1416,9 @@ fn a_bold_prose_reference_cannot_replace_a_rule_declaration() {
 #[test]
 #[cfg(any(target_os = "linux", windows))]
 fn adoption_cli_runs_from_an_unrelated_directory_and_path_with_spaces() {
+    use sha2::Digest;
+    use std::collections::BTreeSet;
+
     let source = fixture();
     let unrelated = tempfile::tempdir().unwrap();
     let target_root = tempfile::tempdir().unwrap();

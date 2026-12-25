@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.10 — 12-25-2026
+
+The owner requested portable settings across projects. A versioned path can outlive an installation, and a blank value can prevent a client from starting. ENG-021 makes the distinction between variable settings and reproducibility pins explicit. EXEC-03 and S37 cover relocation, precedence and recovery at the point of use. Both validators check that the standing rule survives regeneration. That check alone cannot establish adoption by a client.
+
 ## 1.2.9 — 12-15-2026
 
 The owner requested a standing default for useful parallel work. EXEC-009 now weighs time and independent review against coordination and usage costs. It requires matching model and reasoning settings by default, limits shared context and keeps verification with the lead. S36 covers lower and unknown settings and shared edit ownership. Existing approval and privacy boundaries remain in force. A guide update alone cannot establish adoption or equal outcomes across runtimes.

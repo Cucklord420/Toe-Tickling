@@ -33,7 +33,7 @@ const FAMILIES: &[(&str, usize)] = &[
     ("EXEC", 12),
     ("COM", 10),
     ("RES", 13),
-    ("ENG", 20),
+    ("ENG", 21),
     ("SEC", 10),
     ("OPS", 10),
     ("AUD", 20),
@@ -411,6 +411,13 @@ mod tests {
     use serde_json::{Value, json};
     use tempfile::TempDir;
 
+    // Independent expectation for the minimum-ID fixture, which omits IDs beyond the guarded ranges.
+    const SYNTHETIC_SUMMARY: Summary = Summary {
+        sources: 14,
+        rules: 163,
+        verification_rules: 46,
+    };
+
     struct Fixture {
         _work: TempDir,
         root: PathBuf,
@@ -513,14 +520,7 @@ mod tests {
     #[test]
     fn full_synthetic_bundle_passes_with_separate_counts() {
         let f = Fixture::new();
-        assert_eq!(
-            audit(&f.root).unwrap(),
-            Summary {
-                sources: 14,
-                rules: 162,
-                verification_rules: 46
-            }
-        );
+        assert_eq!(audit(&f.root).unwrap(), SYNTHETIC_SUMMARY);
     }
     #[test]
     fn research_prevalence_rule_cannot_be_removed_after_consistent_rebuild() {
@@ -599,6 +599,7 @@ mod tests {
         for (source, missing) in [
             (SOURCES[4], "ENG-019"),
             (SOURCES[4], "ENG-020"),
+            (SOURCES[4], "ENG-021"),
             (SOURCES[7], "AUD-020"),
             (SOURCES[8], "EVO-028"),
         ] {
@@ -735,14 +736,7 @@ mod tests {
         f.write("RULEBOOK.md", &rulebook);
         f.rebuild();
 
-        assert_eq!(
-            audit(&f.root).unwrap(),
-            Summary {
-                sources: 14,
-                rules: 162,
-                verification_rules: 46
-            }
-        );
+        assert_eq!(audit(&f.root).unwrap(), SYNTHETIC_SUMMARY);
     }
 
     #[test]

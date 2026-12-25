@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.10 — 12-25-2026
+
+- Add ENG-021 for portable configuration across code, instructions and generated files. Preserve deliberate pins, historical evidence and protected secret storage.
+- Extend EXEC-03 and S37 to check real consumers across upgrades and restarts. Require the new rule in both Rust validators.
+
 ## 1.2.9 — 12-15-2026
 
 - Update EXEC-009 and the agent entry point to request parallel help when it saves meaningful time without sacrificing quality or adds independent review. Keep simple work with the lead and require explicit permission for a downgrade.
