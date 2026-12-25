@@ -126,9 +126,9 @@ Inspect published work and local dirty state before editing and before delivery.
 
 **Scope:** global. **Status:** active.
 
-Keep versionable configuration, scripts, locks, and runbooks in Git. Reconcile UI-only changes back to source. Preserve portable recovery independent of the hosting provider.
+Keep safe, versionable configuration, templates, scripts, locks and runbooks in Git. Reconcile UI-only changes back to source. Separate machine and deployment settings from portable logic and instructions under ENG-021. Keep private values outside version control and preserve recovery independent of the hosting provider. Resolve each changeable setting from one validated source. Never hardcode secrets or mutable values.
 
-**Self-check:** Demonstrate how the change can be reproduced and identify configuration drift.
+**Self-check:** Demonstrate reproducibility and identify drift. For variable settings, check the real consumer from a clean environment and after a relevant path or version change. Test precedence, missing or invalid overrides, restart behavior and rollback where applicable. Inspect examples and generated output for private or stale values. Exercise changed apps or versions, redacted failure and offline behavior.
 
 ### EXEC-04 — Proportionate verification
 
@@ -216,9 +216,9 @@ Keep originals intact; work on copies. Retain provenance and hashes where integr
 
 **Scope:** software. **Status:** active.
 
-Minimize dependencies, pin reproducible versions where practical, verify origins and integrity, inspect install hooks, and review privileges and licenses. Do not run remote scripts solely because a source recommends them.
+Minimize dependencies. Pin reproducible versions where practical. Keep reviewed compatibility constraints, reproducible locks and integrity pins in their authoritative files. Derive consumers from them. Never substitute unchecked latest versions. Verify origin, integrity, install hooks, privileges and licenses. Never run remote scripts solely on a recommendation.
 
-**Self-check:** Record dependency changes, verification, compatibility, and rollback.
+**Self-check:** Record dependency changes. Verify the resolved versions, update procedure, compatibility and rollback. Check for duplicate pins and unexpected downloads.
 
 ## Engineering and decisions
 

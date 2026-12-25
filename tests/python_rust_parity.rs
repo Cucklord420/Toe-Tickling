@@ -11,7 +11,6 @@ use tempfile::{Builder, TempDir};
 const PYTHON_REFERENCE_COMMIT: &str = "0bdc6fed00c35cec4ff3bf756da9d1f9dbb0c3a9";
 const PYTHON_REFERENCE_SCRIPT_SHA256: &str =
     "e80694f6d6a0a3686c79eed8b10da0892394f5f0d65f04f423cf815b4dc28552";
-const PYTHON_REFERENCE_VERSION: &str = "Python 3.15.2";
 
 const SENSITIVE_CHILD_ENV: &[&str] = &[
     "GITHUB_TOKEN",
@@ -82,47 +81,46 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
-const RUST_POLICY_VERSION: &str = "1.2.9";
-const RUST_SOURCE_SHA256: &str = "ea00f2aa1aa2a27cf3f7335a68169a30fd60b391ca7e49fe866b8d161b0cc636";
-const RUST_STANDING_RULE_COUNT: u64 = 166;
+const RUST_SOURCE_SHA256: &str = "3c9dcbb2965092d503d64d1a847b1223e14889993b59b20d18cce651ab26568f";
+const RUST_STANDING_RULE_COUNT: u64 = 167;
 const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
 
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "c6cfac715060f2decc30a12491af013dbb2a1c7e318552c7f5eb4bee4321484e",
+        "2a39d4d6f63e69c1335adc264d3cbe41d41f1b4a9433aa9bebca48726fd263f5",
     ),
     (
         "RULEBOOK.md",
-        "71a2ee38eca98c45d1a178033fc216af7365a45eec8a9d107a9923151d2db652",
+        "d0a63949109c05274451ffabe7bec2057d0d44031beb0a84878dbbdf210c222c",
     ),
     (
         "guidebook-lock.json",
-        "a6d52f2689b4c60209c6dc8f23fb610e2f18122025dadb4c23c2ab327bdaf50a",
+        "f99cc79482d423349fd7755ce3b170d30bed941eb2769be5189b73b19aea9ff5",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
-        "84a43f97d374f07341c937cc393b0dce0e0380e062146fa2c645cc815a2b42a8",
+        "ce86141224987f149bf013a746e321bc942074b7531eece6cb496ddf49e56d8e",
     ),
     (
         "prompts/STANDING_MEMORY.md",
-        "62a74370899f37e7fc25a4938ae0aeb842103cf6eae45391f0438a348860c635",
+        "11a9d11026fe10b42bc899dfc37e8e4c4a738e36d050b4786c536846d66f43c8",
     ),
     (
         "CLAUDE.md",
-        "8b7113d7777fa8411d3b3a3400d460a9c24a01e0ade2e4289a91519b0f81d1db",
+        "27656e418e825089f14116eae9c35378d5b51ed7c38967e2c90b705479858931",
     ),
     (
         "GEMINI.md",
-        "cefdcf2dac212b67f9bd83d906e36dadbb58dd0692c9c655fb585d847ea64c2a",
+        "50f6aab38572049446d78651f2b0cae3fafe1a027d76d926a2339f31a5cc0b71",
     ),
     (
         ".github/copilot-instructions.md",
-        "f48ce44f0e056ae559895ea72137cf0b0f08ea263fee21e51df02e1c2b3a4c24",
+        "100d28b9412dd611d6bd2f699d935dc2c6b676dfa319ae08e027ffcb242787da",
     ),
     (
         ".cursor/rules/justin-guidebook.mdc",
-        "f3899110887166721ffef4726983c4a6147efa817e5ec858fa4f0054aef3017a",
+        "6e2e02b72dc52cce848a2c9b9b42cf300269817097d50cd8d03ad63a01b5f935",
     ),
 ];
 
@@ -942,26 +940,130 @@ fn canonical_temp_parent() -> PathBuf {
     canonical
 }
 
-fn python_executable() -> std::ffi::OsString {
-    env::var_os("TOE_PYTHON_REFERENCE")
-        .expect("TOE_PYTHON_REFERENCE must point to the pinned Python 3.15.2 interpreter")
+fn reference_version(workflow: &str) -> Option<String> {
+    let config: serde_yaml_ng::Value = serde_yaml_ng::from_str(workflow).ok()?;
+    let mut steps = config["jobs"]["validate-python-rust-parity"]["steps"]
+        .as_sequence()?
+        .iter()
+        .filter(|step| step["id"].as_str() == Some("setup-python"));
+    let pin = steps.next()?["with"]["python-version"].as_str()?;
+    if steps.next().is_some()
+        || !regex::Regex::new(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+            .ok()?
+            .is_match(pin)
+    {
+        return None;
+    }
+    Some(pin.to_owned())
 }
 
-fn verify_python_version() {
-    let mut command = Command::new(python_executable());
+#[test]
+fn historical_interpreter_must_be_an_unambiguous_exact_pin() {
+    let workflow = include_str!("../.github/workflows/validate.yml");
+    let pin = reference_version(workflow).expect("workflow must pin the reference interpreter");
+    for value in ["", "latest", "3.x", "3.1", "3.2.1-beta", "3.1.2\nother"] {
+        assert!(reference_version(&workflow.replace(&pin, value)).is_none());
+    }
+    let duplicate = workflow.replace(
+        "id: setup-python",
+        "id: setup-python\n        with: {python-version: '1.2.3'}\n      - id: setup-python",
+    );
+    assert!(reference_version(&duplicate).is_none());
+}
+
+#[test]
+fn reference_interpreter_rejects_invalid_settings_without_echoing_them() {
+    let parent = fixture_tempdir();
+    let missing = parent.path().join("private-marker");
+    for raw in [
+        None,
+        Some(Path::new("")),
+        Some(Path::new("  ")),
+        Some(Path::new("private-marker")),
+        Some(Path::new("../private-marker")),
+        Some(parent.path()),
+        Some(missing.as_path()),
+    ] {
+        let err = reference_interpreter(raw).expect_err("invalid interpreter accepted");
+        assert!(!err.contains("private-marker"));
+    }
+    let known = env::current_exe().unwrap();
+    assert_eq!(
+        reference_interpreter(Some(&known)).unwrap(),
+        fs::canonicalize(known).unwrap()
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn reference_interpreter_follows_a_relocated_executable_and_rejects_data() {
+    use std::os::unix::fs::symlink;
+    let temp = fixture_tempdir();
+    let original = temp.path().join("original");
+    let moved = temp.path().join("relocated directory");
+    fs::create_dir(&original).unwrap();
+    symlink(env::current_exe().unwrap(), original.join("tool")).unwrap();
+    let executable = reference_interpreter(Some(&original.join("tool"))).unwrap();
+    fs::rename(&original, &moved).unwrap();
+    assert!(reference_interpreter(Some(&original.join("tool"))).is_err());
+    assert_eq!(
+        reference_interpreter(Some(&moved.join("tool"))).unwrap(),
+        executable
+    );
+    let data = moved.join("data");
+    fs::write(&data, "fixture").unwrap();
+    assert!(reference_interpreter(Some(&data)).is_err());
+    let mut command = Command::new(executable);
+    isolate_child_environment(&mut command);
+    let output = command.current_dir(moved).arg("--list").output().unwrap();
+    assert!(output.status.success());
+}
+
+fn reference_interpreter(path: Option<&Path>) -> Result<PathBuf, &'static str> {
+    const INVALID: &str =
+        "TOE_PYTHON_REFERENCE requires an absolute path to the approved interpreter";
+    let path = path.filter(|value| value.is_absolute()).ok_or(INVALID)?;
+    let executable = fs::canonicalize(path).map_err(|_| INVALID)?;
+    let metadata = fs::metadata(&executable).map_err(|_| INVALID)?;
+    if !metadata.is_file() {
+        return Err(INVALID);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(INVALID);
+        }
+    }
+    #[cfg(windows)]
+    if !executable
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("exe"))
+    {
+        return Err(INVALID);
+    }
+    Ok(executable)
+}
+
+fn verified_python_interpreter() -> PathBuf {
+    let pin = reference_version(include_str!("../.github/workflows/validate.yml"))
+        .expect("parity workflow must select one exact Python release");
+    let configured = env::var_os("TOE_PYTHON_REFERENCE").map(PathBuf::from);
+    let executable =
+        reference_interpreter(configured.as_deref()).unwrap_or_else(|reason| panic!("{reason}"));
+    let mut command = Command::new(&executable);
     command
         .args(["-I", "-B", "--version"])
         .env_remove("PYTHONPATH")
         .env_remove("PYTHONHOME");
     isolate_child_environment(&mut command);
     let output = command.output().expect("start pinned Python interpreter");
-    assert!(
-        output.status.success(),
-        "Python --version failed: {}",
-        stderr(&output)
-    );
     let version = format!("{}{}", stdout(&output), stderr(&output));
-    assert_eq!(version.trim(), PYTHON_REFERENCE_VERSION);
+    assert!(
+        output.status.success() && version.trim() == format!("Python {pin}"),
+        "reference interpreter does not match the exact workflow pin"
+    );
+    executable
 }
 
 fn clone_python_reference(parent: &TempDir, name: &str) -> PathBuf {
@@ -1128,8 +1230,8 @@ fn prepare_target(target: &Path) {
 }
 
 fn run_python<S: AsRef<std::ffi::OsStr>>(root: &Path, cwd: &Path, args: &[S]) -> Output {
-    verify_python_version();
-    let mut command = Command::new(python_executable());
+    let executable = verified_python_interpreter();
+    let mut command = Command::new(executable);
     command
         .args(["-I", "-B"])
         .arg(root.join("scripts/guidebook.py"))
@@ -1266,7 +1368,10 @@ fn assert_rust_lock_golden(root: &Path) {
         .find(|(path, _)| *path == "GUIDEBOOK.md")
         .expect("guidebook digest must be pinned")
         .1;
-    assert_eq!(lock["policy_version"], RUST_POLICY_VERSION);
+    assert_eq!(
+        lock["policy_version"],
+        read_json(&root.join("policy.json"))["policy_version"]
+    );
     assert_eq!(lock["source_sha256"], RUST_SOURCE_SHA256);
     assert_eq!(lock["guidebook_sha256"], expected_guidebook_digest);
     assert_eq!(lock["rule_count"], RUST_STANDING_RULE_COUNT);

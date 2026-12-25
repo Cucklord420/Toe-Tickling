@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.10 — 12-25-2026
+
+The owner requires a standing rule against hardcoding. ENG-021 applies to private and changeable data across projects. EXEC-03 and SAFE-06 require a trusted source, reproducible resolution and tests for changed and unavailable settings. S37 through S40 cover relocation, blank overrides, unsafe fallback, duplicated pins and missing secrets. A client may have a different environment after a restart. Verify the actual selection and rollback at the point of use. Existing trust, review and deployment controls remain in force. Adoption requires evidence from each runtime.
+
 ## 1.2.9 — 12-15-2026
 
 The owner requested a standing default for useful parallel work. EXEC-009 now weighs time and independent review against coordination and usage costs. It requires matching model and reasoning settings by default, limits shared context and keeps verification with the lead. S36 covers lower and unknown settings and shared edit ownership. Existing approval and privacy boundaries remain in force. A guide update alone cannot establish adoption or equal outcomes across runtimes.

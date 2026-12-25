@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.10 — 12-25-2026
+
+Add ENG-021 and protect it in both Rust validators. Carry configuration and secret handling into the verification register, entry points and adoption guidance. Check real consumers across relocation, upgrades and restarts. Generate both portable links from the configured branch. Read the policy version and parity interpreter pin from their owning files. Retain independent checksums.
+
 ## 1.2.9 — 12-15-2026
 
 - Update EXEC-009 and the agent entry point to request parallel help when it saves meaningful time without sacrificing quality or adds independent review. Keep simple work with the lead and require explicit permission for a downgrade.

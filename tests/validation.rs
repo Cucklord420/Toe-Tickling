@@ -1,6 +1,5 @@
-use sha2::Digest;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
     io::Write,
     path::Path,
@@ -362,11 +361,57 @@ fn required_research_prevalence_rule_cannot_be_removed() {
 }
 
 #[test]
-fn required_secrets_rules_cannot_be_removed_before_regeneration() {
-    for id in ["SEC-009", "SEC-010"] {
+fn all_portable_prompts_follow_a_configured_branch_change() {
+    let dir = fixture();
+    let path = dir.path().join("policy.json");
+    let mut policy: serde_json::Value = read_json(&path).unwrap();
+    policy["default_branch"] = serde_json::json!("release/verified");
+    write_json(&path, &policy).unwrap();
+    guide::build(dir.path()).unwrap();
+    for name in ["STANDING_MEMORY.md", "USE_WITH_ANY_MODEL.md"] {
+        let prompt = fs::read_to_string(dir.path().join("prompts").join(name)).unwrap();
+        assert!(
+            prompt.contains("/blob/release/verified/GUIDEBOOK.md"),
+            "{name}"
+        );
+        assert!(!prompt.contains("/blob/main/"), "{name}");
+    }
+}
+
+#[test]
+fn invalid_branch_cannot_redirect_a_portable_prompt() {
+    let dir = fixture();
+    let path = dir.path().join("policy.json");
+    let mut policy: serde_json::Value = read_json(&path).unwrap();
+    for branch in [
+        "",
+        "../other",
+        "release//other",
+        "/other",
+        "branch?alt",
+        "main#other",
+        "v\nmore",
+        "test.lock",
+        "test..tag",
+        "refs/heads/main",
+        "abcdef0123456789abcdef0123456789abcdef01",
+    ] {
+        policy["default_branch"] = serde_json::json!(branch);
+        write_json(&path, &policy).unwrap();
+        assert!(guide::build(dir.path()).is_err(), "{branch:?}");
+    }
+}
+
+#[test]
+fn required_configuration_and_secrets_rules_cannot_be_removed_before_regeneration() {
+    for (source, id) in [
+        ("rules/30-engineering.md", "ENG-021"),
+        ("rules/40-security.md", "SEC-009"),
+        ("rules/40-security.md", "SEC-010"),
+    ] {
         let dir = fixture();
         let root = dir.path();
-        let path = root.join("rules/40-security.md");
+        let path = root.join(source);
         let original = fs::read_to_string(&path).unwrap();
         let marker = format!("- **{id}**");
         assert_eq!(
@@ -1413,6 +1458,9 @@ fn a_bold_prose_reference_cannot_replace_a_rule_declaration() {
 #[test]
 #[cfg(any(target_os = "linux", windows))]
 fn adoption_cli_runs_from_an_unrelated_directory_and_path_with_spaces() {
+    use sha2::Digest;
+    use std::collections::BTreeSet;
+
     let source = fixture();
     let unrelated = tempfile::tempdir().unwrap();
     let target_root = tempfile::tempdir().unwrap();
