@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.11 — 12-25-2026
+
+Require shared fixes to work independently of the reporting app. Update ENG-004, EXEC-05, the agent entry points and adoption guidance. S41 and S42 cover shared failures, client-only errors and the limits of registration checks.
+
 ## 1.2.10 — 12-25-2026
 
 Add ENG-021 and protect it in both Rust validators. Carry configuration and secret handling into the verification register, entry points and adoption guidance. Check real consumers across relocation, upgrades and restarts. Generate both portable links from the configured branch. Read the policy version and parity interpreter pin from their owning files. Retain independent checksums.

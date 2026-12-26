@@ -130,7 +130,7 @@ fn policy(root: &Path) -> Result<BundlePolicy> {
     )?;
     Ok(p)
 }
-const CONFIGURATION_RULE: &str = "Follow ENG-021. Never hardcode or expose secrets or private data. Use an approved runtime secret store. Resolve versions, apps and other changeable settings from validated configuration, metadata or trusted discovery. Preserve safety constraints, verified pins and locks. Test changes and redacted failure without silent fallback.";
+const CONFIGURATION_RULE: &str = "Follow ENG-021. Never hardcode or expose secrets or private data. Use an approved runtime secret store. Resolve versions, apps and other changeable settings from validated configuration, metadata or trusted discovery. Preserve safety constraints, verified pins and locks. Test changes and redacted failure without silent fallback.\n\nApply ENG-004 and EXEC-05. Trace failures to the responsible layer. Fix shared behavior once, keep client differences isolated, and verify the shared path independently plus each relevant configured client. Report untested paths.";
 
 pub fn bootstrap(guide: &str) -> String {
     format!(
