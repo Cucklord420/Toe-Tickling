@@ -72,8 +72,10 @@ jobs:
           persist-credentials: false
       - name: Install the pinned Rust toolchain
         run: rustup show
-      - name: Confirm public adoption mutations stay paused
-        run: cargo test --locked -p toe-tickling --test adoption_pause
+      - name: Lint macOS filesystem guards
+        run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: Test the public pause and private transactions across the workspace
+        run: cargo test --workspace --locked --no-fail-fast
 
   validate-python-rust-parity:
     strategy:

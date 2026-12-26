@@ -7,7 +7,7 @@ use cap_fs_ext::DirExt;
 #[cfg(any(unix, windows))]
 use cap_fs_ext::OsMetadataExt;
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt};
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
 use std::{
@@ -23,6 +23,10 @@ use std::{
 
 #[cfg(windows)]
 use std::os::windows::io::AsRawHandle;
+
+#[cfg(target_os = "macos")]
+#[path = "macos.rs"]
+mod macos;
 
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
@@ -48,13 +52,10 @@ struct PinnedParent {
 
 impl MutationContext {
     pub(super) fn ensure_supported() -> super::Result<()> {
-        #[cfg(target_os = "macos")]
-        return Err("Guidebook adoption mutations are paused on macOS because ACL safety cannot yet be proven".into());
-
         #[cfg(windows)]
         return Ok(());
 
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             if rustix::process::geteuid().as_raw() == 0 {
                 return Err("Guidebook adoption mutations are paused when run as root".into());
@@ -158,6 +159,8 @@ impl MutationContext {
         verify_file(
             &file,
             &opened,
+            #[cfg(target_os = "macos")]
+            &parent.directory,
             #[cfg(windows)]
             &self.dacl,
         )
@@ -201,6 +204,8 @@ impl MutationContext {
         verify_file(
             &file,
             &metadata,
+            #[cfg(target_os = "macos")]
+            &parent.directory,
             #[cfg(windows)]
             &self.dacl,
         )?;
@@ -323,6 +328,8 @@ impl MutationContext {
                 verify_created_file(
                     &file,
                     &metadata,
+                    #[cfg(target_os = "macos")]
+                    &parent.directory,
                     #[cfg(windows)]
                     &self.dacl,
                 )
@@ -450,17 +457,29 @@ impl MutationContext {
             {
                 before_rename()?;
                 if create_only {
+                    // Darwin's exclusive rename keeps the journal single-linked
+                    // throughout publication, including after process exit.
+                    #[cfg(target_os = "macos")]
+                    let publication = rustix::fs::renameat_with(
+                        &*parent.directory,
+                        &temp,
+                        &*parent.directory,
+                        &parent.leaf,
+                        rustix::fs::RenameFlags::NOREPLACE,
+                    );
                     // A hard-link publishes the fully synced inode atomically without
                     // replacing an existing recovery journal.
-                    parent
-                        .directory
-                        .hard_link(&temp, &parent.directory, &parent.leaf)
-                        .map_err(|error| {
-                            format!(
-                                "Cannot publish {} without replacement: {error}",
-                                path.display()
-                            )
-                        })
+                    #[cfg(not(target_os = "macos"))]
+                    let publication =
+                        parent
+                            .directory
+                            .hard_link(&temp, &parent.directory, &parent.leaf);
+                    publication.map_err(|error| {
+                        format!(
+                            "Cannot publish {} without replacement: {error}",
+                            path.display()
+                        )
+                    })
                 } else {
                     parent
                         .directory
@@ -479,7 +498,7 @@ impl MutationContext {
                 Ok(())
             }
             #[cfg(not(windows))]
-            if create_only || result.is_err() {
+            if (create_only && !cfg!(target_os = "macos")) || result.is_err() {
                 let state = self
                     .file_state(&temp_path)?
                     .ok_or("Temporary file disappeared before cleanup")?;
@@ -714,6 +733,8 @@ impl MutationContext {
         verify_file(
             &file,
             &metadata,
+            #[cfg(target_os = "macos")]
+            &parent.directory,
             #[cfg(windows)]
             &self.dacl,
         )?;
@@ -1340,14 +1361,14 @@ impl AnchoredDir {
                 path.display()
             ));
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         let volume_root = PathBuf::from("/");
         #[cfg(windows)]
         let volume_root = windows_acl::local_volume_root(path)?;
-        #[cfg(not(any(target_os = "linux", windows)))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
         return Err("Protected mutation paths are unavailable on this platform".into());
 
-        #[cfg(any(target_os = "linux", windows))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         {
             let current =
                 Dir::open_ambient_dir(&volume_root, ambient_authority()).map_err(|error| {
@@ -1839,7 +1860,7 @@ fn check_transition(
         scope,
         parent,
     )?;
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
         use cap_fs_ext::OsMetadataExt;
         let mode = parent_metadata.mode() & 0o7777;
@@ -1855,7 +1876,7 @@ fn check_transition(
     }
     #[cfg(windows)]
     let _ = (child, policy, scope);
-    #[cfg(not(any(target_os = "linux", windows)))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     let _ = child;
     Ok(())
 }
@@ -1866,12 +1887,12 @@ fn check_directory_metadata(
     #[cfg(windows)] scope: windows_acl::DaclScope,
     dir: &Dir,
 ) -> super::Result<()> {
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     let _ = dir;
     if !dir_metadata.is_dir() || dir_metadata.file_type().is_symlink() {
         return Err("Unsafe mutation directory type".into());
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
         use cap_fs_ext::OsMetadataExt;
         let uid = rustix::process::geteuid().as_raw();
@@ -1892,6 +1913,8 @@ fn check_directory_metadata(
             );
         }
     }
+    #[cfg(target_os = "macos")]
+    macos::check_handle(dir)?;
     #[cfg(windows)]
     policy.check_handle(dir.as_raw_handle(), scope)?;
     Ok(())
@@ -1900,9 +1923,10 @@ fn check_directory_metadata(
 fn verify_file(
     file: &cap_std::fs::File,
     metadata: &cap_std::fs::Metadata,
+    #[cfg(target_os = "macos")] parent: &Dir,
     #[cfg(windows)] policy: &windows_acl::DaclPolicy,
 ) -> super::Result<()> {
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     let _ = file;
     #[cfg(windows)]
     {
@@ -1921,14 +1945,23 @@ fn verify_file(
     ensure_single_hard_link(file)?;
     #[cfg(target_os = "linux")]
     {
-        use cap_fs_ext::OsMetadataExt;
         let uid = rustix::process::geteuid().as_raw();
         if metadata.uid() != uid && metadata.uid() != 0 {
             return Err("Mutation files must be owned by the current user or root".into());
         }
-        if metadata.mode() & 0o022 != 0 {
-            return Err("Mutation file is writable by other local users".into());
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if metadata.mode() & 0o022 != 0 {
+        return Err("Mutation file is writable by other local users".into());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let directory = parent.dir_metadata().map_err(|error| error.to_string())?;
+        macos::check_file_owner(metadata.uid(), metadata.gid(), directory.gid())?;
+        if metadata.nlink() != 1 {
+            return Err("Mutation files must have exactly one hard link".into());
         }
+        macos::check_handle(file)?;
     }
     #[cfg(windows)]
     policy.check_handle(
@@ -1977,11 +2010,14 @@ fn ensure_single_hard_link(file: &cap_std::fs::File) -> super::Result<()> {
 fn verify_created_file(
     file: &cap_std::fs::File,
     metadata: &cap_std::fs::Metadata,
+    #[cfg(target_os = "macos")] parent: &Dir,
     #[cfg(windows)] policy: &windows_acl::DaclPolicy,
 ) -> super::Result<()> {
     verify_file(
         file,
         metadata,
+        #[cfg(target_os = "macos")]
+        parent,
         #[cfg(windows)]
         policy,
     )?;
@@ -2055,6 +2091,8 @@ fn create_temp(
                             verify_created_file(
                                 &file,
                                 &metadata,
+                                #[cfg(target_os = "macos")]
+                                &parent.directory,
                                 #[cfg(windows)]
                                 policy,
                             )
@@ -2766,8 +2804,8 @@ mod windows_acl {
     }
 }
 
-#[cfg(all(test, target_os = "linux"))]
-mod linux_tests {
+#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+mod posix_tests {
     use super::MutationContext;
     use std::{
         fs,
@@ -2866,6 +2904,30 @@ mod linux_tests {
         context.write_new(&output, b"protected output").unwrap();
 
         assert_eq!(fs::read(output).unwrap(), b"protected output");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn exclusive_journal_publication_preserves_a_competing_create_and_leaves_one_link() {
+        use std::os::unix::fs::MetadataExt;
+
+        let work = tempfile::tempdir().unwrap();
+        let (target, git) = target_and_git(work.path());
+        let context = MutationContext::open(&target, &git).unwrap();
+        let journal = git.join("journal");
+        let result = context.write_atomic_with_hook(&journal, b"ours", true, || {
+            fs::write(&journal, b"competing journal").unwrap();
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(&journal).unwrap(), b"competing journal");
+        assert_eq!(fs::read_dir(&git).unwrap().count(), 1);
+
+        fs::remove_file(&journal).unwrap();
+        context.write_atomic(&journal, b"ours", true).unwrap();
+        assert_eq!(fs::read(&journal).unwrap(), b"ours");
+        assert_eq!(fs::metadata(&journal).unwrap().nlink(), 1);
+        assert_eq!(fs::read_dir(&git).unwrap().count(), 1);
     }
 
     #[test]

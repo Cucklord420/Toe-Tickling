@@ -11,11 +11,14 @@ use tempfile::TempDir;
 use time::OffsetDateTime;
 use toe_tickling::*;
 
+#[path = "support/fixture.rs"]
+mod fixture;
+
 fn now() -> OffsetDateTime {
     OffsetDateTime::now_utc()
 }
 fn fixture() -> TempDir {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = fixture::tempdir();
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
     for path in READING_FILES.iter().chain(guide::SOURCES.iter()) {
         let target = dir.path().join(path);
@@ -1112,7 +1115,7 @@ fn primary_validator_rejects_missing_stable_verification_rule() {
 #[test]
 fn new_audit_binds_the_checkout_head_not_ambient_git_repository_overrides() {
     let checkout = fixture();
-    let linked_sandbox = tempfile::tempdir().unwrap();
+    let linked_sandbox = fixture::tempdir();
     let selected = linked_sandbox.path().join("selected-worktree");
     add_linked_worktree(checkout.path(), &selected);
     let alternate = tempfile::tempdir().unwrap();
@@ -1562,7 +1565,7 @@ fn adoption_cli_runs_from_an_unrelated_directory_and_path_with_spaces() {
 #[cfg(target_os = "macos")]
 fn public_mutations_remain_paused_on_macos() {
     let source = fixture();
-    let scratch = tempfile::tempdir().unwrap();
+    let scratch = fixture::tempdir();
     let target = scratch.path().join("target project");
     let outside = scratch.path().join("outside sentinel.txt");
     fs::create_dir(&target).unwrap();
@@ -1588,7 +1591,7 @@ fn public_mutations_remain_paused_on_macos() {
 #[test]
 fn audit_validation_uses_the_selected_checkout_under_git_redirects() {
     let source = fixture();
-    let linked_sandbox = tempfile::tempdir().unwrap();
+    let linked_sandbox = fixture::tempdir();
     let selected = linked_sandbox.path().join("selected-worktree");
     add_linked_worktree(source.path(), &selected);
     let audit = complete(&selected);
@@ -1743,7 +1746,7 @@ fn build_cli_for_checkout(root: &Path, target_directory: &Path) -> std::path::Pa
 fn build_and_check_default_to_manifest_root_from_unrelated_directory() {
     let package_root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let original_outputs = generated_output_snapshot(package_root);
-    let temporary = tempfile::tempdir().unwrap();
+    let temporary = fixture::tempdir();
     let checkout = temporary.path().join("checkout");
     let unrelated = temporary.path().join("unrelated");
     let target_directory = temporary.path().join("cargo-target");
@@ -1784,7 +1787,7 @@ fn build_and_check_default_to_manifest_root_from_unrelated_directory() {
         String::from_utf8_lossy(&check.stderr)
     );
 
-    let target = tempfile::tempdir().unwrap();
+    let target = fixture::tempdir();
     assert!(clean_git(target.path(), &["init", "-q"]).status.success());
     let adoption = Command::new(&binary)
         .arg("adopt")
