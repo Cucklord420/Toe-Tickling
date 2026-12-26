@@ -551,6 +551,7 @@ dependencies = [
  "cap-std",
  "chrono",
  "chrono-tz",
+ "libc",
  "pulldown-cmark",
  "regex",
  "rustix",

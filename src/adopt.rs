@@ -23,7 +23,7 @@ use std::{
 mod mutation;
 
 // The Issue #39 mutation regressions passed on the Windows/Linux CI matrix.
-// Platform policy remains a separate guard: Linux root and macOS stay paused.
+// A native transaction test is not permission to enable another platform.
 const MUTATION_REGRESSIONS_VERIFIED: bool = true;
 
 const BEGIN: &str = "<!-- JUSTIN-GUIDEBOOK:BEGIN -->";
@@ -98,6 +98,10 @@ impl JournalPermissions {
                 .ok_or("Journal is missing Unix permissions")?;
             if mode > 0o7777 || self.readonly != (mode & 0o222 == 0) {
                 return Err("Journal contains invalid Unix permissions".into());
+            }
+            #[cfg(target_os = "macos")]
+            if mode & 0o7022 != 0 {
+                return Err("Unsafe special or shared write permissions in macOS journal".into());
             }
         }
         #[cfg(not(unix))]
@@ -2162,8 +2166,11 @@ fn cleanup_committed_with(
 /// Restore the original managed outputs recorded by an interrupted adoption.
 /// Conflicting user edits are preserved and keep the journal available to retry.
 pub fn recover(root: &Path, target: &Path) -> Result<()> {
-    #[cfg(not(test))]
     ensure_mutations_ready()?;
+    recover_transaction(root, target)
+}
+
+fn recover_transaction(root: &Path, target: &Path) -> Result<()> {
     mutation::MutationContext::ensure_supported()?;
     let source_root = crate::security::checked_root(root)?;
     let target = validate_target(&source_root, target)?;
@@ -2204,6 +2211,9 @@ pub fn ensure_no_pending_recovery(target: &Path) -> Result<()> {
 
 /// Enforce the mutation regression gate and platform safety policy.
 pub fn ensure_mutations_ready() -> Result<()> {
+    if cfg!(target_os = "macos") {
+        return Err("Guidebook adoption writes and recovery are paused on macOS pending review and CI for the filesystem and ACL checks".into());
+    }
     if !MUTATION_REGRESSIONS_VERIFIED {
         return Err("Guidebook adoption writes and recovery remain paused until the Issue #39 race regressions pass on the exact branch".into());
     }
@@ -2306,11 +2316,9 @@ pub fn plan(root: &Path, target: &Path) -> Result<AdoptionPlan> {
     })
 }
 
-pub fn apply(_plan: &AdoptionPlan) -> Result<()> {
-    #[cfg(not(test))]
+pub fn apply(plan: &AdoptionPlan) -> Result<()> {
     ensure_mutations_ready()?;
-    mutation::MutationContext::ensure_supported()?;
-    apply_transaction(_plan, None)
+    apply_transaction(plan, None)
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
@@ -2470,6 +2478,10 @@ fn apply_transaction(
 }
 
 #[cfg(test)]
+#[path = "../tests/support/fixture.rs"]
+mod fixture;
+
+#[cfg(test)]
 #[path = "adopt_transaction_tests.rs"]
 mod transaction_tests;
 
@@ -2491,7 +2503,7 @@ mod tests {
         }
         #[cfg(not(windows))]
         {
-            tempfile::tempdir().unwrap()
+            fixture::tempdir()
         }
     }
 
@@ -2689,7 +2701,7 @@ mod tests {
         let (_, journal_path) = journal_path(&target).unwrap();
         write_journal_exclusive(&journal_path, &journal).unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("identity changed"));
         assert_eq!(target_snapshot(&target), before);
@@ -2712,7 +2724,7 @@ mod tests {
         let (_, journal_path) = journal_path(&target).unwrap();
         write_journal_exclusive(&journal_path, &journal).unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("Original guidebook and lock are inconsistent"));
         assert_eq!(target_snapshot(&target), before);
@@ -2731,7 +2743,7 @@ mod tests {
         let current = target_snapshot(&target);
         fs::write(&journal_file, serde_json::to_vec_pretty(&journal).unwrap()).unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("planned output list does not match"));
         assert_eq!(target_snapshot(&target), current);
@@ -2752,7 +2764,7 @@ mod tests {
         let current = target_snapshot(&target);
         fs::write(&journal_file, serde_json::to_vec_pretty(&journal).unwrap()).unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("journal integrity check failed"));
         assert_eq!(target_snapshot(&target), current);
@@ -2795,7 +2807,7 @@ mod tests {
         );
         assert_ne!(target_snapshot(&target), before);
 
-        recover(&plan.source_root, &target).unwrap();
+        recover_transaction(&plan.source_root, &target).unwrap();
 
         assert_eq!(target_snapshot(&target), before);
         assert!(!journal_path(&target).unwrap().1.exists());
@@ -2836,6 +2848,143 @@ mod tests {
         }
         assert!(!journal_path(&target).unwrap().1.exists());
         assert_no_stage_files(&target);
+    }
+
+    #[cfg(target_os = "macos")]
+    fn add_test_acl(path: &Path) {
+        // A real extended ACL that does not change the POSIX write bits.
+        let result = Command::new("chmod")
+            .args(["+a", "everyone allow readattr"])
+            .arg(path)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "cannot create disposable macOS ACL: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_public_endpoints_stay_paused_even_in_the_unit_test_build() {
+        let (_scratch, target) = target_fixture();
+        let plan = fixture_plan(&target);
+        let before = target_snapshot(&target);
+        let pause = ensure_mutations_ready().unwrap_err();
+        assert!(pause.contains("paused"));
+        assert_eq!(apply(&plan).unwrap_err(), pause);
+        assert_eq!(recover(&plan.source_root, &target).unwrap_err(), pause);
+        assert_eq!(target_snapshot(&target), before);
+        assert_no_stage_files(&target);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_refuses_an_acl_above_separate_git_metadata() {
+        let work = fixture::tempdir();
+        let target = work.path().join("checkout");
+        let parent = work.path().join("metadata parent");
+        let git = parent.join("git");
+        fs::create_dir(&target).unwrap();
+        fs::create_dir(&parent).unwrap();
+        isolated_git(
+            &target,
+            &["init", "-q", "--separate-git-dir", git.to_str().unwrap()],
+        );
+        let plan = fixture_plan(&target);
+        let before = target_snapshot(&target);
+        add_test_acl(&parent);
+
+        let error = apply_transaction(&plan, None).unwrap_err();
+        assert!(error.contains("extended ACL"), "{error}");
+        assert_eq!(target_snapshot(&target), before);
+        assert_no_stage_files(&target);
+        assert_no_stage_files(&git);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_recovery_rejects_unsafe_recorded_modes_before_staging() {
+        let (_scratch, target) = target_fixture();
+        let plan = fixture_plan(&target);
+        let (journal, mut state) = prepared_journal(&target, &plan);
+        let before = target_snapshot(&target);
+        let entry = state
+            .entries
+            .iter_mut()
+            .find(|entry| entry.before != entry.after)
+            .unwrap();
+        let rollback_stage = target.join(&entry.rollback_stage);
+        entry.before.permissions.as_mut().unwrap().unix_mode = Some(0o666);
+        seal_journal(&mut state).unwrap();
+        let original = serde_json::to_vec_pretty(&state).unwrap();
+        fs::write(&journal, &original).unwrap();
+
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
+        assert!(error.contains("Invalid preimage permissions"), "{error}");
+        assert_eq!(fs::read(&journal).unwrap(), original);
+        assert_eq!(target_snapshot(&target), before);
+        assert!(!rollback_stage.exists());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_rejects_acl_on_target_git_metadata_output_parent_or_destination_before_writes() {
+        for relative in ["", ".git", ".ai-guidebook", "AGENTS.md"] {
+            let (scratch, target) = target_fixture();
+            let plan = fixture_plan(&target);
+            let before = target_snapshot(&target);
+            let outside = scratch.path().join("outside");
+            fs::write(&outside, b"unrelated").unwrap();
+            add_test_acl(&target.join(relative));
+
+            let error = apply_transaction(&plan, None).unwrap_err();
+            assert!(error.contains("extended ACL"), "{relative:?}: {error}");
+            assert_eq!(target_snapshot(&target), before);
+            assert!(!journal_path(&target).unwrap().1.exists());
+            assert_no_stage_files(&target);
+            assert_eq!(fs::read(&outside).unwrap(), b"unrelated");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_rejects_a_multiply_linked_destination_before_writes() {
+        let (scratch, target) = target_fixture();
+        let plan = fixture_plan(&target);
+        let before = target_snapshot(&target);
+        let outside = scratch.path().join("outside");
+        fs::hard_link(target.join("AGENTS.md"), &outside).unwrap();
+
+        let error = apply_transaction(&plan, None).unwrap_err();
+        assert!(error.contains("hard link"), "{error}");
+        assert_eq!(target_snapshot(&target), before);
+        assert!(!journal_path(&target).unwrap().1.exists());
+        assert_no_stage_files(&target);
+        assert_eq!(
+            fs::read(&outside).unwrap(),
+            b"Original agent instructions\n"
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_recovery_refuses_an_acl_on_the_journal_and_preserves_stages() {
+        let (_scratch, target) = target_fixture();
+        let plan = fixture_plan(&target);
+        let (journal, state) = prepared_journal(&target, &plan);
+        let before = target_snapshot(&target);
+        let stage = target.join(&state.entries[0].stage);
+        fs::write(&stage, b"preserve the stage").unwrap();
+        let original = fs::read(&journal).unwrap();
+        add_test_acl(&journal);
+
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
+        assert!(error.contains("extended ACL"), "{error}");
+        assert_eq!(fs::read(&journal).unwrap(), original);
+        assert_eq!(fs::read(&stage).unwrap(), b"preserve the stage");
+        assert_eq!(target_snapshot(&target), before);
     }
 
     #[cfg(windows)]
@@ -3328,7 +3477,7 @@ mod tests {
             .unwrap();
         fs::write(target.join(LOCK), b"concurrent user edit\n").unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("Preserving concurrent edit"));
         assert_eq!(
@@ -3354,7 +3503,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     #[test]
     fn promotion_preserves_edit_after_journal_revalidation() {
         let (_scratch, target) = target_fixture();
@@ -3406,7 +3555,7 @@ mod tests {
         assert!(journal_file.exists());
     }
 
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     #[test]
     fn rollback_preserves_edit_after_journal_revalidation() {
         let (_scratch, target) = target_fixture();
@@ -3450,7 +3599,7 @@ mod tests {
         assert!(journal_file.exists());
     }
 
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     #[test]
     fn recovery_preserves_edit_after_removal_validation() {
         let (_scratch, target) = empty_target_fixture();
@@ -3553,7 +3702,7 @@ mod tests {
         fs::remove_dir_all(target.join(".ai-guidebook")).unwrap();
         symlink(&outside, target.join(".ai-guidebook")).unwrap();
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         assert!(error.contains("symlink"));
         assert_eq!(
@@ -3573,7 +3722,7 @@ mod tests {
                 create_stage(&target, &entry.stage, entry.after.bytes.as_deref().unwrap()).unwrap();
             }
         }
-        recover(&plan.source_root, &target).unwrap();
+        recover_transaction(&plan.source_root, &target).unwrap();
         assert!(!journal_file.exists());
         assert_no_stage_files(&target);
     }
@@ -3589,7 +3738,7 @@ mod tests {
             write_postimage(&target, entry);
         }
 
-        recover(&plan.source_root, &target).unwrap();
+        recover_transaction(&plan.source_root, &target).unwrap();
 
         for relative in [GUIDE, LOCK, "AGENTS.md", ".gitignore"] {
             assert!(file_state(&target, relative).unwrap().bytes.is_none());
@@ -3622,7 +3771,7 @@ mod tests {
         let (_, journal_file) = journal_path(&target).unwrap();
         write_journal_exclusive(&journal_file, &journal).unwrap();
 
-        recover(&plan.source_root, &target).unwrap();
+        recover_transaction(&plan.source_root, &target).unwrap();
 
         assert_eq!(file_state(&target, GUIDE).unwrap(), expected_after);
         assert!(!journal_file.exists());
@@ -3751,7 +3900,7 @@ fn main() {
             return;
         }
 
-        let scratch = tempfile::tempdir().unwrap();
+        let scratch = fixture::tempdir();
         let source = scratch.path().join("source");
         let target = scratch.path().join("target");
         let linked = scratch.path().join("linked-target");
@@ -3907,7 +4056,7 @@ fn main() {
         #[cfg(windows)]
         let before_recovery = target_snapshot(&target);
 
-        let error = recover(&plan.source_root, &target).unwrap_err();
+        let error = recover_transaction(&plan.source_root, &target).unwrap_err();
 
         #[cfg(windows)]
         {
@@ -3948,7 +4097,7 @@ fn main() {
                 .apply_to(&lock_path)
                 .unwrap();
 
-            recover(&plan.source_root, &target).unwrap();
+            recover_transaction(&plan.source_root, &target).unwrap();
 
             assert_eq!(target_snapshot(&target), before);
             assert!(!journal_file.exists());

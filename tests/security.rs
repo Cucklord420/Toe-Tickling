@@ -5,6 +5,9 @@ use toe_tickling::security::check;
 use toe_tickling::security::checked_root;
 use toe_tickling::{READING_FILES, current_manifest, guide, load_policy, render, write_json};
 
+#[path = "support/fixture.rs"]
+mod fixture;
+
 const WORKFLOW: &str = "name: audit\npermissions:\n  contents: read\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - run: cargo test --locked\n";
 
 fn write(root: &Path, path: &str, text: &str) {
@@ -14,7 +17,7 @@ fn write(root: &Path, path: &str, text: &str) {
 }
 
 fn fixture() -> TempDir {
-    let directory = tempfile::tempdir().unwrap();
+    let directory = fixture::tempdir();
     write(directory.path(), ".github/workflows/validate.yml", WORKFLOW);
     write(
         directory.path(),
@@ -25,7 +28,7 @@ fn fixture() -> TempDir {
 }
 
 fn full_fixture() -> TempDir {
-    let directory = tempfile::tempdir().unwrap();
+    let directory = fixture::tempdir();
     let source = Path::new(env!("CARGO_MANIFEST_DIR"));
     for path in READING_FILES.iter().chain(guide::SOURCES.iter()) {
         let target = directory.path().join(path);
@@ -219,7 +222,7 @@ fn ambient_git_redirects_cannot_hide_tracked_ignored_private_files() {
         ],
     );
 
-    let linked_sandbox = tempfile::tempdir().unwrap();
+    let linked_sandbox = fixture::tempdir();
     let linked = linked_sandbox.path().join("selected-worktree");
     let linked_path = linked.to_string_lossy().into_owned();
     git_isolated(
@@ -733,7 +736,7 @@ fn external_markdown_reference_definitions_and_usages_are_skipped() {
 
 #[test]
 fn markdown_reference_cannot_resolve_an_existing_target_outside_root() {
-    let directory = tempfile::tempdir().unwrap();
+    let directory = fixture::tempdir();
     let root = directory.path().join("public");
     write(&root, ".github/workflows/validate.yml", WORKFLOW);
     write(directory.path(), "outside.md", "Fictional outside target\n");
@@ -1015,7 +1018,7 @@ fn public_symlink_files_directories_and_root_ancestors_are_rejected() {
     let outside = tempfile::tempdir().unwrap();
     symlink(outside.path(), directory.path().join("docs")).unwrap();
     assert!(check(directory.path()).unwrap_err().contains("symlink"));
-    let parent = tempfile::tempdir().unwrap();
+    let parent = fixture::tempdir();
     symlink(directory.path(), parent.path().join("alias")).unwrap();
     assert!(
         check(&parent.path().join("alias"))
@@ -1031,7 +1034,7 @@ fn dot_and_parent_segments_cannot_hide_a_root_symlink_prefix() {
     let directory = fixture();
     check(directory.path()).unwrap();
     assert_eq!(checked_root(directory.path()).unwrap(), directory.path());
-    let parent = tempfile::tempdir().unwrap();
+    let parent = fixture::tempdir();
     let alias = parent.path().join("alias");
     symlink(directory.path(), &alias).unwrap();
     for root in [

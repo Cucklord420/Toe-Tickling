@@ -28,10 +28,7 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let work = tempfile::Builder::new()
-            .prefix("Rust adoption tests ")
-            .tempdir()
-            .unwrap();
+        let work = super::fixture::tempdir();
         let source = work.path().join("guide source with spaces");
         let target = work.path().join("existing project with spaces");
         fs::create_dir_all(&source).unwrap();
@@ -645,14 +642,14 @@ fn symlinks_introduced_after_preview_are_rejected() {
 #[cfg(unix)]
 #[test]
 fn replacing_existing_instructions_preserves_their_permissions() {
-    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
     let f = Fixture::new();
     f.write("AGENTS.md", "Existing project instructions.\n");
     let path = f.target.join("AGENTS.md");
     fs::set_permissions(&path, fs::Permissions::from_mode(0o640)).unwrap();
+    let before = fs::metadata(&path).unwrap();
     f.install();
-    assert_eq!(
-        fs::metadata(path).unwrap().permissions().mode() & 0o777,
-        0o640
-    );
+    let after = fs::metadata(path).unwrap();
+    assert_eq!(after.permissions().mode() & 0o777, 0o640);
+    assert_eq!((before.uid(), before.gid()), (after.uid(), after.gid()));
 }
