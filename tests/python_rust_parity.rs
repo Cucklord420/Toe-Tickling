@@ -81,22 +81,22 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
-const RUST_SOURCE_SHA256: &str = "b7f8758ce0c46c56c80e0f89347e5eaf0f23485576c147b1636f8ebb20a36e7a";
+const RUST_SOURCE_SHA256: &str = "6ddd86da8e5ef913f4f6f57d4691a3488d036141d67034414d296e62a0b27a87";
 const RUST_STANDING_RULE_COUNT: u64 = 167;
 const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
 
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "482a950e050dd494477f468a3264660ad90a0bf12562d168d0b64ce2d14e5c3c",
+        "73046d5fbc3978eeead6173d5e0b30e970fa02ff473bb34e76511082a83beacf",
     ),
     (
         "RULEBOOK.md",
-        "c5911e1ebd71f1524acd298b08a75c460b992d2f0ecad4643904fabe3bdbb92d",
+        "d0c1b15367e32ecb32c9f06d247394cffe83fedcd18d85f7d839c7013e26f6a2",
     ),
     (
         "guidebook-lock.json",
-        "ae788c44504a400d6a0e785d755bbd0f0b34dc703a418ec3a7b48c5c83439c72",
+        "328180c14a14e06535ad421892b648c4813ec388b1f25d06c281429de7317cdc",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",

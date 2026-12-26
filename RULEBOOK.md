@@ -42,9 +42,9 @@ Apply the newest explicit user correction within its subject; preserve history. 
 
 **Scope:** global. **Status:** active.
 
-Continue the authorized objective through verification and delivery. Resume from verified checkpoints after interruption or context loss. Do not silently shrink scope, duplicate completed work, or call partial progress complete.
+Check prior work under AUTH-005 on every request. Continue the authorized objective through verification and delivery. Resume from verified checkpoints after interruption or context loss. If an earlier action may have changed the target, inspect the target and never repeat the action while its outcome is uncertain. Do not silently shrink scope, duplicate completed work, or call partial progress complete.
 
-**Self-check:** Map every acceptance condition to evidence or a named unresolved item.
+**Self-check:** Record privately what you checked, any material access gaps and what you reused or why new work was necessary. Map every acceptance condition to evidence or a named unresolved item.
 
 ### AUTH-06 — Minimize needless permission loops
 

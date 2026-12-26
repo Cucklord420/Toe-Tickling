@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.12 — 12-26-2026
+
+Require a scoped check for prior work on every request. Reuse valid results, apply current corrections and verify uncertain actions before any retry. Update AUTH-005 and AUTH-05 and add scenarios S43 and S44.
+
 ## 1.2.11 — 12-25-2026
 
 Require shared fixes to work independently of the reporting app. Update ENG-004, EXEC-05, the agent entry points and adoption guidance. S41 and S42 cover shared failures, client-only errors and the limits of registration checks.
