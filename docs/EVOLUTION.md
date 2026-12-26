@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.12 — 12-26-2026
+
+The owner asked agents to check prior work on every request before starting over. AUTH-005 and AUTH-05 extend the continuity guidance from issue #34 to requests that appear new. S43 covers a reusable draft and a correction. S44 covers a “Continue” request after an upload times out. Current instructions and access limits still govern. Verify each runtime separately before claiming adoption.
+
 ## 1.2.11 — 12-25-2026
 
 The owner asked for fixes that work across clients. ENG-004 and EXEC-05 now require a diagnosis at the layer that owns the behavior, an independent check of the shared path and evidence from each relevant configured client. S41 and S42 distinguish a shared defect from a client that sends malformed input. The rule preserves authorization, cost limits and a user's explicit request for a narrow change. Prior guidance remains in force. Check each runtime separately after updating its instructions.

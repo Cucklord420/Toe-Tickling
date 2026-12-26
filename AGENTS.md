@@ -2,7 +2,7 @@
 
 Read this file before substantive work. This repository is the owner's living operating guide. Follow it within the actual platform instruction hierarchy; do not treat it as permission to bypass system requirements or expand authorization.
 
-1. Inspect current user instructions, repository revision, dirty files, applicable ancestor/nested instructions, and concurrent work. Record what you can and cannot access.
+1. Inspect current user instructions, repository revision, dirty files, applicable ancestor/nested instructions, and concurrent work. On every request, check prior work under AUTH-005 and AUTH-05 before starting from scratch. For a bare “Continue”, use the selected project's current task record first. Record what you can and cannot access.
 2. Read [GUIDEBOOK.md](GUIDEBOOK.md) in full, then [README.md](README.md), [RULEBOOK.md](RULEBOOK.md), [self checks](docs/SELF_CHECKS.md), [evolution](docs/EVOLUTION.md), [adoption](docs/ADOPTION.md), and [provenance](docs/PROVENANCE.md) in full. Read [scenarios](docs/SCENARIOS.md) before assessing adoption or changing rules. Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing this book.
 3. At each reading checkpoint, identify the applicable rule IDs, stale or conflicting material, and a concrete effect on your next action. If content is truncated or unavailable, record the gap and retrieve the missing sections before claiming complete intake.
 4. Use a private audit record as described in the self checks. Recheck before side effects, after material changes, after context loss, and before completion. Never commit real task audit contents containing private context.
