@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.11 — 12-25-2026
+
+The owner asked for fixes that work across clients. ENG-004 and EXEC-05 now require a diagnosis at the layer that owns the behavior, an independent check of the shared path and evidence from each relevant configured client. S41 and S42 distinguish a shared defect from a client that sends malformed input. The rule preserves authorization, cost limits and a user's explicit request for a narrow change. Prior guidance remains in force. Check each runtime separately after updating its instructions.
+
 ## 1.2.10 — 12-25-2026
 
 The owner requires a standing rule against hardcoding. ENG-021 applies to private and changeable data across projects. EXEC-03 and SAFE-06 require a trusted source, reproducible resolution and tests for changed and unavailable settings. S37 through S40 cover relocation, blank overrides, unsafe fallback, duplicated pins and missing secrets. A client may have a different environment after a restart. Verify the actual selection and rollback at the point of use. Existing trust, review and deployment controls remain in force. Adoption requires evidence from each runtime.

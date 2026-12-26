@@ -81,46 +81,46 @@ const PYTHON_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     ),
 ];
 
-const RUST_SOURCE_SHA256: &str = "3c9dcbb2965092d503d64d1a847b1223e14889993b59b20d18cce651ab26568f";
+const RUST_SOURCE_SHA256: &str = "b7f8758ce0c46c56c80e0f89347e5eaf0f23485576c147b1636f8ebb20a36e7a";
 const RUST_STANDING_RULE_COUNT: u64 = 167;
 const RUST_VERIFICATION_RULE_COUNT: u64 = 46;
 
 const RUST_ARTIFACT_GOLDENS: &[(&str, &str)] = &[
     (
         "GUIDEBOOK.md",
-        "2a39d4d6f63e69c1335adc264d3cbe41d41f1b4a9433aa9bebca48726fd263f5",
+        "482a950e050dd494477f468a3264660ad90a0bf12562d168d0b64ce2d14e5c3c",
     ),
     (
         "RULEBOOK.md",
-        "d0a63949109c05274451ffabe7bec2057d0d44031beb0a84878dbbdf210c222c",
+        "c5911e1ebd71f1524acd298b08a75c460b992d2f0ecad4643904fabe3bdbb92d",
     ),
     (
         "guidebook-lock.json",
-        "f99cc79482d423349fd7755ce3b170d30bed941eb2769be5189b73b19aea9ff5",
+        "ae788c44504a400d6a0e785d755bbd0f0b34dc703a418ec3a7b48c5c83439c72",
     ),
     (
         "prompts/USE_WITH_ANY_MODEL.md",
-        "ce86141224987f149bf013a746e321bc942074b7531eece6cb496ddf49e56d8e",
+        "cdd0ddd4f1a6c4adda91d321f2a56062c32efef9ee34c71dc485b58bf452f5f5",
     ),
     (
         "prompts/STANDING_MEMORY.md",
-        "11a9d11026fe10b42bc899dfc37e8e4c4a738e36d050b4786c536846d66f43c8",
+        "9dc3ac81c7ee7fdf337466d1b1958927e466fc4c20c175d8bcf202434c753c41",
     ),
     (
         "CLAUDE.md",
-        "27656e418e825089f14116eae9c35378d5b51ed7c38967e2c90b705479858931",
+        "1ad1a35c6c8ff96d0bb1861bae48336f11cde98314b69498ef007e4ecb7d622f",
     ),
     (
         "GEMINI.md",
-        "50f6aab38572049446d78651f2b0cae3fafe1a027d76d926a2339f31a5cc0b71",
+        "651159f35b119750b193a8bc4b9fe06b28c2836bc9f4741b6f2ce91f803eca1f",
     ),
     (
         ".github/copilot-instructions.md",
-        "100d28b9412dd611d6bd2f699d935dc2c6b676dfa319ae08e027ffcb242787da",
+        "52c6ec168508bd8e78a2340cbd59d3174cf2c9fdd19f644e2db6ba68294dc910",
     ),
     (
         ".cursor/rules/justin-guidebook.mdc",
-        "6e2e02b72dc52cce848a2c9b9b42cf300269817097d50cd8d03ad63a01b5f935",
+        "51ada97c3d7fa5170c0d96a1803863486753843b3ace5cfb8af2eef464ec9523",
     ),
 ];
 

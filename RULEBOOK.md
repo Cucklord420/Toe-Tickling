@@ -142,9 +142,9 @@ Select tests from requirements and failure modes. Exercise relevant negative pat
 
 **Scope:** global. **Status:** active.
 
-Reproduce and inspect an actual failure before claiming its cause. Distinguish symptom mitigation from root-cause repair and collect a regression case where practical.
+Reproduce and inspect an actual failure before claiming its cause. Under ENG-004, locate the owning layer, repair shared behavior there and confine client-specific changes to the affected integration. Distinguish symptom mitigation from root-cause repair and collect a regression case where practical.
 
-**Self-check:** Connect evidence to the diagnosis and show the failed condition no longer occurs, or mark unresolved.
+**Self-check:** Connect the diagnosis to observed evidence. Repeat the reported case or mark it unresolved. For shared behavior, verify the common path without the reporting app and record each relevant configured client's result, including blocked or untested paths. A registration check alone cannot establish working behavior.
 
 ### EXEC-06 — Resource and retry bounds
 

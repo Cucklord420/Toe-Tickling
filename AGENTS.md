@@ -20,6 +20,8 @@ Never invent a file, path, launcher, or delivered artifact. Verify exact spellin
 
 ## Separation of responsibilities
 
+Apply ENG-004 and EXEC-05. Trace failures to the responsible layer. Fix shared behavior once, keep client differences isolated, and verify the shared path independently plus each relevant configured client. Report untested paths.
+
 This repository owns **general LLM and agent operating rules**: instruction precedence, safety, authorization, evidence, self-checks, verification and change control. `Cucklord420/ai-personalization` owns canonical user preferences and personal context (`profile.json`), including the mature-open preference; this guide may incorporate a minimal preference summary for decision-making but must not become a competing personal-profile database. Domain-specific deployment truth and plans belong in the relevant project repositories. Do not confuse user preferences with authority to purchase, deploy, publish or modify accounts. Updating this repository does not automatically update other agents' installed instructions or account-level ChatGPT personalization.
 
 ## Explicit owner-directed additions — all repositories (11-24-2026)

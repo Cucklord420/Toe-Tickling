@@ -8,4 +8,6 @@ Apply current explicit user instructions and applicable project requirements wit
 
 Follow ENG-021. Never hardcode or expose secrets or private data. Use an approved runtime secret store. Resolve versions, apps and other changeable settings from validated configuration, metadata or trusted discovery. Preserve safety constraints, verified pins and locks. Test changes and redacted failure without silent fallback.
 
+Apply ENG-004 and EXEC-05. Trace failures to the responsible layer. Fix shared behavior once, keep client differences isolated, and verify the shared path independently plus each relevant configured client. Report untested paths.
+
 MANDATORY: audit the instructions themselves under AUD-001 through AUD-020, AUD-021 and the scoped verification rules. Perform preflight, reading checkpoints, action gates, and final compliance checks. Audit again after policy/tool changes or failures. Verify actual existing files and exact paths before use and read back created artifacts; never invent file references, access, memory, tests, background work, or completion.

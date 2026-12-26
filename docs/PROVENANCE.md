@@ -24,7 +24,7 @@ Financial and EV rules are scoped profiles, not a universal instruction to give 
 
 | Source value | Meaning |
 | --- | --- |
-| `user-current` | The current request for a living, audited, self-checking guide and mandatory Rust implementation. |
+| `user-current` | Direct owner requirements, including the living guide, mandatory Rust implementation, portable settings and shared fixes. |
 | `public-existing` | Existing public operating rules or directly matching established requirements. |
 | `private-reviewed` | Sanitized scoped requirement derived from reviewed private guidance; raw source remains private. |
 | `synthesis` | A proposed practical mechanism combining reviewed intent and engineering judgment; not a verbatim historical user rule. |

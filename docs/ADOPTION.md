@@ -8,6 +8,8 @@ At creation, fork, import or handoff, preserve the project's instructions and in
 
 ## Setup by runtime
 
+Apply ENG-004 and EXEC-05 across clients. Test a shared operation without the app named in the report. Then test each relevant configured client through its normal entry point. Record discovery, connection and the observed result separately. Report unavailable clients and any remaining input limits. Keep optional shortcuts outside the shared dependency chain.
+
 | Runtime | Integration action | Verification |
 | --- | --- | --- |
 | Repository coding agent | Use its supported AGENTS.md or instruction-file discovery; point the consuming repository's entry point at a pinned local copy of this guide. | Start a fresh task, ask for intake receipts, and test relevant scenarios. |
