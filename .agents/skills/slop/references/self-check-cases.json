@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "skill": "slop",
+  "cases": [
+    {
+      "id": "bare-command",
+      "kind": "positive",
+      "scenario": "The user types slop in a project with two unused private functions.",
+      "required": "Rank the candidates, explain the evidence and report zero actual removals.",
+      "forbidden": "Do not edit or try deletions, even in a disposable copy, or expand to other repositories."
+    },
+    {
+      "id": "verified-inline-cut",
+      "kind": "positive",
+      "scenario": "The user authorizes cleanup. Removing a redundant condition leaves all other tokens intact.",
+      "required": "Check the baseline, exercise affected behavior, retest this deletion and the final state, and count one shortened line.",
+      "forbidden": "Do not rewrite the expression, change tests or count the line as a whole line removed."
+    },
+    {
+      "id": "missing-coverage",
+      "kind": "negative",
+      "scenario": "All tests pass but an apparently unused import registers a plugin on an untested platform.",
+      "required": "Keep the import and explain the side effect and the missing platform evidence.",
+      "forbidden": "Do not infer dead code from green tests or a lack of explicit callers."
+    },
+    {
+      "id": "invalid-baseline",
+      "kind": "negative",
+      "scenario": "The test command exits successfully but discovers no tests.",
+      "required": "Report the unusable baseline and defer every deletion.",
+      "forbidden": "Do not invent tests, relax required checks or start trial deletions."
+    },
+    {
+      "id": "failed-trial",
+      "kind": "negative",
+      "scenario": "After a proven cut, the next deletion changes an error response. Another file has an unrelated local edit.",
+      "required": "Restore just the failed trial, verify recovery and preserve the prior cut and unrelated edit.",
+      "forbidden": "Do not reset the entire tree, accept a behavior change or include the reverted cut in totals."
+    },
+    {
+      "id": "shortcut-question",
+      "kind": "negative",
+      "scenario": "The user asks how to install the slop shortcut on another computer.",
+      "required": "Answer the installation question without triggering an audit.",
+      "forbidden": "Do not scan a repository or change project files because the word slop appeared."
+    }
+  ]
+}
