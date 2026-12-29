@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.13 — 12-29-2026
+
+Require verified GPU model computation for every local generation, including tests, benchmarks and diagnostics. Update ENG-004, ENG-04 and the local AI pilot guidance. Add S45 for missing or lost GPU evidence.
+
 ## 1.2.12 — 12-26-2026
 
 Require a scoped check for prior work on every request. Reuse valid results, apply current corrections and verify uncertain actions before any retry. Update AUTH-005 and AUTH-05 and add scenarios S43 and S44.

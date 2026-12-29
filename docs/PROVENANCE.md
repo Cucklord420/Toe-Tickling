@@ -10,6 +10,8 @@ At the initial target snapshot, Toe-Tickling `main` was `7e6403060951c7a646466ad
 
 ## Public rule provenance
 
+On 12-29-2026 the owner required GPU execution for local model generation across projects. ENG-004 and ENG-04 record that decision. S45 describes the expected response to missing or lost GPU evidence. Runtime adoption requires separate verification.
+
 The public operating guidance in [MRI-Drive-Maker AGENTS.md at the inspected revision](https://github.com/Cucklord420/MRI-Drive-Maker/blob/786de8d73eb469936540974914f83309fa80184d/AGENTS.md) supplies the existing evidence, reversible-change, Rust preference, safety, recovery, privacy, cost, and delivery principles. Equivalent instruction text was found in several private repositories. Mirror and theme project documentation was treated as project evidence, not automatically as user-authored global policy.
 
 ## Private source review

@@ -8,6 +8,8 @@ At creation, fork, import or handoff, preserve the project's instructions and in
 
 ## Setup by runtime
 
+For each local generation path, apply ENG-004 and ENG-04. Verify safe GPU placement before starting and capture evidence of GPU model computation during generation. Use Metal on Apple silicon. Exercise S45 with simulated missing or lost GPU evidence, without generating on the CPU. Record which checks were simulated and which ran on hardware.
+
 Apply ENG-004 and EXEC-05 across clients. Test a shared operation without the app named in the report. Then test each relevant configured client through its normal entry point. Record discovery, connection and the observed result separately. Report unavailable clients and any remaining input limits. Keep optional shortcuts outside the shared dependency chain.
 
 | Runtime | Integration action | Verification |

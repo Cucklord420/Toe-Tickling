@@ -23,6 +23,8 @@ Identify one measurable bottleneck: answer quality, cold start, concurrent throu
 
 ## Pilot and acceptance
 
+Apply ENG-004 and ENG-04 to the baseline and every candidate, including one-token diagnostics. Before generation, verify safe GPU placement of model operations and prevent CPU-only fallback. Use Metal on Apple silicon. During the run, confirm actual GPU computation from backend or profiler evidence. Device detection or memory use alone is insufficient. Block or stop if safe GPU execution is unverified or lost. Keep CPU work to orchestration, tokenization, I/O, scoring and similar support tasks. Preserve the requested quality, reasoning effort, context and safeguards.
+
 1. Select one exact source revision and read license, known failures, install scripts, dependency/version constraints and data path.
 2. Use small sanitized/public fixtures; isolate test disk, network, credentials and private data.
 3. On identical requests and settings, measure quality and citations, first-token/total latency, throughput, power when available, peak RAM/VRAM, storage, crash/restart behavior and raw-data fidelity. Record sample size and unmeasured metrics.
