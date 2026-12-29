@@ -250,9 +250,9 @@ Include acquisition, taxes, shipping, required accessories, subscriptions, maint
 
 **Scope:** software. **Status:** active.
 
-Verify the exact hardware, OS, driver, runtime, and version combination. Benchmark representative workloads and whole-system power where relevant. Report unknown inventory as reported or unknown.
+Verify the exact hardware, OS, driver, runtime, and version combination. Benchmark representative workloads and whole-system power where relevant. Report unknown inventory as reported or unknown. Apply ENG-004 to every local model generation, including production, tests, benchmarks and diagnostics. Require GPU execution of model operations, using Metal on Apple silicon. Never fall back to CPU-only generation.
 
-**Self-check:** Separate vendor support, observed compatibility, measured performance, and expected behavior.
+**Self-check:** Separate vendor support, observed compatibility, measured performance, and expected behavior. Check safe GPU placement before starting and confirm model computation on the GPU during the run using backend or profiler evidence. Device detection and memory allocation alone are insufficient. Block or stop if safe GPU execution cannot be verified or is lost. Keep CPU activity to support tasks and preserve requested quality, reasoning effort, context and safeguards.
 
 ### ENG-05 — Licenses and source
 

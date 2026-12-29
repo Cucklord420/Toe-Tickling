@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.13 — 12-29-2026
+
+The owner required GPU execution for all local model generation across projects. ENG-004 and ENG-04 cover production, tests, benchmarks and diagnostics while retaining CPU support work. S45 checks that missing or lost evidence stops generation without a CPU-only retry. Recheck each runtime after adoption. Existing quality, reasoning, context and safety requirements remain in force.
+
 ## 1.2.12 — 12-26-2026
 
 The owner asked agents to check prior work on every request before starting over. AUTH-005 and AUTH-05 extend the continuity guidance from issue #34 to requests that appear new. S43 covers a reusable draft and a correction. S44 covers a “Continue” request after an upload times out. Current instructions and access limits still govern. Verify each runtime separately before claiming adoption.
