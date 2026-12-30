@@ -244,7 +244,7 @@ Prefer free, local, reusable, open and portable tools where practical. Evaluate 
 
 Include acquisition, taxes, shipping, required accessories, subscriptions, maintenance, energy, migration, and replacement assumptions. Compare five-year TCO where applicable and reuse owned equipment before recommending purchases.
 
-**Self-check:** Keep reproducible formulas, units, time horizon, rate dates, workload assumptions, and sensitivity in the evidence; show working in user output when requested or required.
+**Self-check:** Apply RES-007 to each option. Show TCO only when there is a monetary cost over the period. Check for ongoing costs even when the upfront price is zero and flag unknowns. Keep reproducible formulas, units, time horizon, rate dates, workload assumptions, and sensitivity in the evidence. Show working in user output when requested or required.
 
 ### ENG-04 — Measure the exact system
 

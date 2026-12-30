@@ -60,7 +60,7 @@ Add checks for high-risk uncertainty when useful; running the same search repeat
 ## 6. Output and limitations
 
 - Put the lowest-cost verified qualifying choice first: exact name/model, seller, checked price and stock, reasons it meets each hard requirement, and relevant downsides. If none are verified, state **no qualifying in-stock option verified** rather than inventing a recommendation.
-- Usually recommend at most three worthwhile choices. For three or more, use a compact comparison table and a stated TCO horizon. Separate primary facts, independent findings, assumptions and missing evidence.
+- Usually recommend at most three worthwhile choices. For three or more, use a compact comparison table. Apply RES-007 to each option. Show TCO and its horizon only for options that cost money. Flag unknown costs. Separate primary facts, independent findings, assumptions and missing evidence.
 - Cite only sources actually read, using `Sources: Publisher — MM-DD-YYYY — URL.` For undated live pages, mark the date as a review date, never an invented publication date. Label secondary-only evidence **SECONDARY** with confidence, and unsupported claims **INSUFFICIENT EVIDENCE**. Date any price/availability check.
 - Never purchase, subscribe, change accounts, reveal private data or imply that a skill was installed/deployed merely because its source file was committed.
 
