@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.14 — 12-29-2026
+
+The owner narrowed when to show total cost of ownership. RES-007 applies separately to each option, including when a comparison mixes free and paid options. PLAY-002 and ENG-03 retain the full cost checks. S46 covers free use, a required subscription and an unknown fee. Refresh saved copies before testing adoption.
+
 ## 1.2.13 — 12-29-2026
 
 The owner required GPU execution for all local model generation across projects. ENG-004 and ENG-04 cover production, tests, benchmarks and diagnostics while retaining CPU support work. S45 checks that missing or lost evidence stops generation without a CPU-only retry. Recheck each runtime after adoption. Existing quality, reasoning, context and safety requirements remain in force.

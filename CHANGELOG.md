@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.14 — 12-29-2026
+
+Show TCO only when an option costs money over the relevant period. Keep checking for running costs and flag unknown fees. Align the buying guidance and add scenario S46.
+
 ## 1.2.13 — 12-29-2026
 
 Require verified GPU model computation for every local generation, including tests, benchmarks and diagnostics. Update ENG-004, ENG-04 and the local AI pilot guidance. Add S45 for missing or lost GPU evidence.
