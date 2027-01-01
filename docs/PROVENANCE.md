@@ -10,6 +10,8 @@ At the initial target snapshot, Toe-Tickling `main` was `7e6403060951c7a646466ad
 
 ## Public rule provenance
 
+On 12-31-2026 the owner temporarily requested delegation on every task across clients and clarified that only heavy jobs on the owner's hardware need to run one at a time. EXEC-009 records the scope and return to normal selection at 00:00 America/New_York on 01-02-2027. S47 covers the boundary.
+
 On 12-29-2026 the owner asked to show TCO only when an option costs money. RES-007, PLAY-002 and the ENG-03 self-check reflect that display preference. The cost assessment and all other rules remain in force.
 
 On 12-29-2026 the owner required GPU execution for local model generation across projects. ENG-004 and ENG-04 record that decision. S45 describes the expected response to missing or lost GPU evidence. Runtime adoption requires separate verification.

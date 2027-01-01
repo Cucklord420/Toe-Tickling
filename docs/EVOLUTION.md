@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.15 — 12-31-2026
+
+The owner temporarily expanded delegation to every task, including simple work. EXEC-009 and the agent entry point permit up to 128 subagents in total per task through 01-01-2027 in America/New_York. S47 checks concurrent cloud help, one heavy local job at a time and the return to normal selection at midnight. The change grants no additional access, capacity or spending authority. Verify actual runtime behavior separately.
+
 ## 1.2.14 — 12-29-2026
 
 The owner narrowed when to show total cost of ownership. RES-007 applies separately to each option, including when a comparison mixes free and paid options. PLAY-002 and ENG-03 retain the full cost checks. S46 covers free use, a required subscription and an unknown fee. Refresh saved copies before testing adoption.

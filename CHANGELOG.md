@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.15 — 12-31-2026
+
+Apply the temporary owner instruction in EXEC-009 to every task until 01-02-2027 at 00:00 America/New_York. Parallelize cloud work while keeping heavy local jobs sequential. Retain the usual delegation criteria after expiry and the same safeguards throughout. Add S47 for capacity, device use and expiry.
+
 ## 1.2.14 — 12-29-2026
 
 Show TCO only when an option costs money over the relevant period. Keep checking for running costs and flag unknown fees. Align the buying guidance and add scenario S46.

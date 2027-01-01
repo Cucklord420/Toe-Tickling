@@ -1,8 +1,8 @@
 {
-  "policy_version": "1.2.14",
+  "policy_version": "1.2.15",
   "source_repo": "https://github.com/Cucklord420/Toe-Tickling",
-  "source_sha256": "e218e73367141bce37228e422b385862562a1349e053d3d644473defb5d2c980",
-  "guidebook_sha256": "2fa02e04f0b23b547375a4c1d13ea2ecddc49b950d873d77a34a8a5e25f19fc4",
+  "source_sha256": "53b31ad212659fc486ad15125b86b89d0ae3982fdcd980cd0e13374b5d8b06e9",
+  "guidebook_sha256": "0f8108f229746fe5b95a6707ab085a12d7cf622d642be8852afc45ac478a5483",
   "rule_count": 167,
   "verification_rule_count": 46,
   "sources": [

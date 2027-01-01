@@ -1056,8 +1056,16 @@ fn future_timestamp_and_wrong_revision_fail() {
     let dir = fixture();
     let policy = load_policy(dir.path()).unwrap();
     let mut audit = complete(dir.path());
-    audit.recorded_at = "2027-01-01T00:00:00Z".into();
-    assert!(validate_audit(dir.path(), &policy, &audit, now()).is_err());
+    let as_of = now();
+    let later = as_of + Duration::from_secs(1);
+    audit.recorded_at = later
+        .format(&time::format_description::well_known::Rfc3339)
+        .unwrap();
+    assert_eq!(
+        validate_audit(dir.path(), &policy, &audit, as_of).unwrap_err(),
+        "Audit timestamp must be UTC and not in future"
+    );
+    validate_audit(dir.path(), &policy, &audit, later).unwrap();
     let mut audit = complete(dir.path());
     audit.repository_revision = "a".repeat(40);
     assert!(validate_audit(dir.path(), &policy, &audit, now()).is_err());
@@ -1066,23 +1074,32 @@ fn future_timestamp_and_wrong_revision_fail() {
 fn invalid_duplicate_overdue_and_future_review_metadata_fail() {
     let dir = fixture();
     let baseline = load_policy(dir.path()).unwrap();
+    let today = policy_date_at(now()).unwrap();
     let mut duplicate = baseline.clone();
     duplicate.rules.push(duplicate.rules[0].clone());
-    assert!(validate_policy(&duplicate, now().date()).is_err());
+    assert!(validate_policy(&duplicate, today).is_err());
     let mut invalid = baseline.clone();
     invalid.rules[0].scope = "anything".into();
-    assert!(validate_policy(&invalid, now().date()).is_err());
+    assert!(validate_policy(&invalid, today).is_err());
     let mut overdue = baseline.clone();
-    overdue.rules[0].review_due = "2026-10-14".into();
-    overdue.rules[0].reviewed_on = "2026-10-01".into();
+    let yesterday = today.previous_day().unwrap();
+    overdue.rules[0].review_due = yesterday.to_string();
+    overdue.rules[0].reviewed_on = yesterday.previous_day().unwrap().to_string();
     assert!(
-        validate_policy(&overdue, now().date())
+        validate_policy(&overdue, today)
             .unwrap_err()
             .contains("Overdue")
     );
     let mut future = baseline;
-    future.rules[0].reviewed_on = "2027-01-01".into();
-    assert!(validate_policy(&future, now().date()).is_err());
+    let tomorrow = today.next_day().unwrap();
+    future.rules[0].reviewed_on = tomorrow.to_string();
+    future.rules[0].review_due = tomorrow.next_day().unwrap().to_string();
+    assert_eq!(
+        validate_policy(&future, today).unwrap_err(),
+        format!("Invalid review dates {}", future.rules[0].id)
+    );
+    future.rules[0].reviewed_on = today.to_string();
+    validate_policy(&future, today).unwrap();
 }
 
 #[test]
