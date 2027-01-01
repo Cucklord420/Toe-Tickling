@@ -2,7 +2,7 @@
 
 ## 1.2.15 — 12-31-2026
 
-Apply the temporary owner instruction in EXEC-009 to every task until 01-02-2027 at 00:00 America/New_York. Parallelize cloud work while keeping heavy local jobs sequential. Retain the usual delegation criteria after expiry and the same safeguards throughout. Add S47 for capacity, device use and expiry.
+Update EXEC-009 to seek useful parallel work on every request without waiting for a prompt. Check shared usage before delegating and throughout the task, with up to 128 matching subagents per task. Through 01-01-2027 Eastern, delegate all eligible work. Run one memory-intensive local job at a time. S47 and S48 cover the cutoff, quality, capacity and usage limits.
 
 ## 1.2.14 — 12-29-2026
 

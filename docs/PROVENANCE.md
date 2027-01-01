@@ -10,7 +10,7 @@ At the initial target snapshot, Toe-Tickling `main` was `7e6403060951c7a646466ad
 
 ## Public rule provenance
 
-On 12-31-2026 the owner temporarily requested delegation on every task across clients and clarified that only heavy jobs on the owner's hardware need to run one at a time. EXEC-009 records the scope and return to normal selection at 00:00 America/New_York on 01-02-2027. S47 covers the boundary.
+On 12-31-2026 the owner requested all eligible work be delegated through 01-01-2027 Eastern and clarified that only memory-intensive jobs on the owner's hardware need to run one at a time. The owner also made proactive parallel delegation whenever beneficial a standing rule, subject to quality and usage limits. EXEC-009 and scenarios S47 and S48 distinguish these instructions.
 
 On 12-29-2026 the owner asked to show TCO only when an option costs money. RES-007, PLAY-002 and the ENG-03 self-check reflect that display preference. The cost assessment and all other rules remain in force.
 

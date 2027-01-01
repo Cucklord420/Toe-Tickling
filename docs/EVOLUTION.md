@@ -2,7 +2,7 @@
 
 ## 1.2.15 — 12-31-2026
 
-The owner temporarily expanded delegation to every task, including simple work. EXEC-009 and the agent entry point permit up to 128 subagents in total per task through 01-01-2027 in America/New_York. S47 checks concurrent cloud help, one heavy local job at a time and the return to normal selection at midnight. The change grants no additional access, capacity or spending authority. Verify actual runtime behavior separately.
+The owner made proactive delegation a standing instruction. EXEC-009 requires assistants to seek useful parallel work on every request without a prompt, preserve quality, check shared usage before delegation and throughout the task, and cap the team at 128 subagents in total per task. Through 01-01-2027 in America/New_York, the stricter instruction requires all eligible work to be delegated with all available matching cloud helpers. S47 and S48 cover expiry, ongoing initiative, usage limits and one memory-intensive local job at a time. No access, capacity or spending authority changes. Verify actual runtime behavior separately.
 
 ## 1.2.14 — 12-29-2026
 
