@@ -1,5 +1,9 @@
 # Keep the law alive
 
+## 1.2.15 — 12-31-2026
+
+The owner made proactive delegation a standing instruction. EXEC-009 requires assistants to seek useful parallel work on every request without a prompt, preserve quality, check shared usage before delegation and throughout the task, and cap the team at 128 subagents in total per task. Through 01-01-2027 in America/New_York, the stricter instruction requires all eligible work to be delegated with all available matching cloud helpers. S47 and S48 cover expiry, ongoing initiative, usage limits and one memory-intensive local job at a time. No access, capacity or spending authority changes. Verify actual runtime behavior separately.
+
 ## 1.2.14 — 12-29-2026
 
 The owner narrowed when to show total cost of ownership. RES-007 applies separately to each option, including when a comparison mixes free and paid options. PLAY-002 and ENG-03 retain the full cost checks. S46 covers free use, a required subscription and an unknown fee. Refresh saved copies before testing adoption.

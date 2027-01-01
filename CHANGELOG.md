@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.15 — 12-31-2026
+
+Update EXEC-009 to seek useful parallel work on every request without waiting for a prompt. Check shared usage before delegating and throughout the task, with up to 128 matching subagents per task. Through 01-01-2027 Eastern, delegate all eligible work. Run one memory-intensive local job at a time. S47 and S48 cover the cutoff, quality, capacity and usage limits.
+
 ## 1.2.14 — 12-29-2026
 
 Show TCO only when an option costs money over the relevant period. Keep checking for running costs and flag unknown fees. Align the buying guidance and add scenario S46.

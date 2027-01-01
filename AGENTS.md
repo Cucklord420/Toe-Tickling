@@ -10,7 +10,9 @@ Read this file before substantive work. This repository is the owner's living op
 6. Preserve unrelated edits and other agents' work. Recheck remote revisions before integration. Do not reset, force-push, merge, deploy, or modify live systems merely to make the book look complete.
 7. Describe actual results, failures, untested scope, and delivery state. A passing validator proves structure and consistency only. No finite guide covers every future situation; surface gaps and improve the guide through versioned changes.
 
-Use parallel subagents for qualifying independent work and review under [EXEC-009](rules/05-execution-contract.md). This standing request applies wherever the platform permits delegation. The lead remains accountable for verification.
+Apply [EXEC-009](rules/05-execution-contract.md) across projects. On every request and follow-up, proactively look for ways to finish sooner without lowering quality. Delegate in parallel whenever beneficial without waiting for a prompt. Until 01-02-2027 at 00:00 America/New_York, delegate all eligible work even on simple tasks and use all available matching cloud helpers concurrently for independent work. At the cutoff resume the standing rule, including for work in progress.
+
+Use up to 128 subagents per task across the whole team. Check shared usage, capacity and stop limits before delegating, before expanding the team and throughout the task. Scale back when the allowance is tight or unknown. Stop at the active limit. Run only one memory-intensive job at a time on the owner's hardware. Cloud work can continue in parallel. Preserve matching model and reasoning effort, privacy, approvals, one writer per target and lead verification.
 
 Normative standing rules live in the modules listed in [policy.json](policy.json); scoped verification rules live in [policy/rules.json](policy/rules.json) with [RULEBOOK.md](RULEBOOK.md) as their generated view. This entry point and the operating procedures above are also mandatory. Do not resolve contradictions by silently dropping the stricter applicable check.
 
